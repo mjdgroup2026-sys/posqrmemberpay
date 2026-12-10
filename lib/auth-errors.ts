@@ -19,8 +19,8 @@ export function authErrorMessage(error: AuthClientError | null | undefined, acti
       ? "ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอประมาณ 10 วินาทีแล้วลองใหม่"
       : "ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่"
   }
-  if (code === "INVALID_EMAIL_OR_PASSWORD" || status === 401) {
-    return "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+  if (code === "INVALID_EMAIL_OR_PASSWORD" || code === "INVALID_USERNAME_OR_PASSWORD" || status === 401) {
+    return "อีเมล/ชื่อผู้ใช้ หรือรหัสผ่านไม่ถูกต้อง"
   }
 
   // ไม่รู้จัก — แนบ code/status ไว้ท้ายข้อความ ครั้งหน้าที่ผู้ใช้แจ้งจะรู้สาเหตุทันทีโดยไม่ต้องเดา

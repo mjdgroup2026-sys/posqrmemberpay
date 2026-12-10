@@ -2,11 +2,13 @@ import { betterAuth } from "better-auth"
 import { createAuthMiddleware, APIError } from "better-auth/api"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { nextCookies } from "better-auth/next-js"
+import { username } from "better-auth/plugins"
 import { prisma } from "@/lib/prisma"
 import { sendResetPasswordMail, sendVerificationMail } from "@/lib/mail"
 import { isSignupAllowed, readSignupPolicy } from "@/lib/signup-allowlist"
 import { resolveTrustedOrigins } from "@/lib/auth-origins"
 import { findSignupConflict, SIGNUP_CONFLICT_MESSAGE } from "@/lib/signup-existing"
+import { isStaffEmail } from "@/lib/staff-account"
 
 /// Better Auth ตั้ง callbackURL ปลายทางเป็น "/" มาให้ — เปลี่ยนเป็น /verify-email เพื่อให้ผู้ใช้
 /// เห็นผลลัพธ์การยืนยัน (สำเร็จ/ลิงก์หมดอายุ) แทนที่จะถูกโยนไปหน้าแรกแล้วเดาเอาเอง
@@ -63,6 +65,12 @@ export const auth = betterAuth({
       if (!result.ok) console.error("[mail] ส่งอีเมลยืนยันไม่สำเร็จ:", result.error)
     },
   },
+  user: {
+    additionalFields: {
+      // ร้านที่สร้างบัญชีพนักงานนี้ให้ (app/actions/staff-accounts.ts) — input:false = ส่งมาตอนสมัครเองไม่ได้
+      managedByStoreId: { type: "string", required: false, input: false },
+    },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
@@ -75,6 +83,10 @@ export const auth = betterAuth({
       if (ctx.path !== "/sign-up/email") return
 
       const email = typeof ctx.body?.email === "string" ? ctx.body.email : ""
+      // อีเมลสังเคราะห์ของบัญชีที่เจ้าของร้านสร้างให้ — สมัครเองไม่ได้ (กันแย่งชื่อผู้ใช้ผ่านช่องทางอีเมล)
+      if (isStaffEmail(email)) {
+        throw new APIError("FORBIDDEN", { code: "EMAIL_NOT_ALLOWED", message: "อีเมลนี้ใช้สมัครไม่ได้ กรุณาใช้อีเมลจริงของคุณ" })
+      }
       if (!isSignupAllowed(email)) {
         // แยกข้อความตามสาเหตุ เพื่อให้ผู้ดูแลรู้ว่า "ลืมตั้ง env" ไม่ใช่ "ผู้ใช้กรอกผิด"
         const message = readSignupPolicy().unconfigured
@@ -91,5 +103,7 @@ export const auth = betterAuth({
     }),
   },
   // ต้องอยู่ท้ายสุดเสมอ — ทำให้ Server Action เซ็ต cookie ได้
-  plugins: [nextCookies()],
+  // username: ล็อกอินด้วยชื่อผู้ใช้ + รหัสผ่านได้ (พนักงานที่เจ้าของร้านสร้างให้ ไม่มีอีเมลจริง) · ค่าเริ่มต้น 3–30 ตัว a-z 0-9 _ .
+  // บัญชีเหล่านี้ตั้ง emailVerified = true ตอนสร้าง จึงไม่ติด requireEmailVerification — ยืนยันอีเมลใช้เฉพาะเจ้าของที่สมัครเอง
+  plugins: [username(), nextCookies()],
 })

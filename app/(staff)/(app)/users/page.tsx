@@ -5,6 +5,7 @@ import { requirePageAccess, hasPermission } from "@/lib/permissions"
 import { UserRolePicker } from "@/components/user-role-picker"
 import { StoreMemberControls } from "@/components/store-member-controls"
 import { InviteManager } from "@/components/invite-manager"
+import { StaffAccountForm } from "@/components/staff-account-form"
 import { IconLock } from "@/components/icons"
 
 export const metadata = { title: "ผู้ใช้งาน" }
@@ -54,6 +55,8 @@ export default async function UsersPage() {
         <div className="alert-banner info">คุณมีสิทธิ์ดูอย่างเดียว — เปลี่ยนบทบาทของผู้ใช้ไม่ได้</div>
       )}
 
+      {isOwner ? <StaffAccountForm roles={roles} /> : null}
+
       {isOwner ? <InviteManager invites={invites} /> : null}
 
       <section className="card-ui">
@@ -67,7 +70,7 @@ export default async function UsersPage() {
             <thead>
               <tr style={{ textAlign: "left", color: "var(--ink-3)", background: "var(--surface-2)" }}>
                 <th style={{ padding: "10px 24px", fontWeight: 500 }}>ชื่อ</th>
-                <th style={{ padding: "10px 12px", fontWeight: 500 }}>อีเมล</th>
+                <th style={{ padding: "10px 12px", fontWeight: 500 }}>อีเมล / ชื่อผู้ใช้</th>
                 <th style={{ padding: "10px 12px", fontWeight: 500, minWidth: 200 }}>บทบาท</th>
                 <th style={{ padding: "10px 24px", fontWeight: 500, textAlign: "right" }}>เข้าร้านเมื่อ</th>
                 {isOwner ? <th style={{ padding: "10px 24px", fontWeight: 500, textAlign: "right" }}>จัดการ</th> : null}
@@ -78,9 +81,17 @@ export default async function UsersPage() {
                 <tr key={u.id} style={{ borderTop: "1px solid var(--line)" }}>
                   <td style={{ padding: "12px 24px", fontWeight: 500 }}>
                     {u.name}
-                    {u.emailVerified ? null : <span className="t-caption"> · ยังไม่ยืนยันอีเมล</span>}
+                    {u.emailVerified || u.managed ? null : <span className="t-caption"> · ยังไม่ยืนยันอีเมล</span>}
                   </td>
-                  <td style={{ padding: "12px" }}>{u.email}</td>
+                  <td style={{ padding: "12px" }}>
+                    {u.managed ? (
+                      <>
+                        {u.username} <span className="t-caption">· ล็อกอินด้วยชื่อผู้ใช้</span>
+                      </>
+                    ) : (
+                      u.email
+                    )}
+                  </td>
                   <td style={{ padding: "12px" }}>
                     {u.storeRole === "OWNER" ? (
                       <span className="chip chip-brand">
@@ -106,7 +117,7 @@ export default async function UsersPage() {
                   </td>
                   {isOwner ? (
                     <td style={{ padding: "12px 24px" }}>
-                      <StoreMemberControls userId={u.id} storeRole={u.storeRole} isSelf={u.id === permissions.id} />
+                      <StoreMemberControls userId={u.id} storeRole={u.storeRole} isSelf={u.id === permissions.id} managed={u.managed} />
                     </td>
                   ) : null}
                 </tr>

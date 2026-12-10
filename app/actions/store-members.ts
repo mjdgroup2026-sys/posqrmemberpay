@@ -156,6 +156,13 @@ export async function removeStoreMember(formData: FormData): Promise<ActionResul
     return { ok: false, error: "ถอดพนักงานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" }
   }
 
+  // บัญชีที่ร้านนี้สร้างให้ (username + รหัสผ่าน) ไม่มีที่ไปอื่น — ปิดบัญชีด้วย ไม่งั้นคนที่ถูกถอดล็อกอินได้แล้วไปสร้างร้านทดลองเอง
+  // (ลบแถว user ไม่ได้ เพราะบิล/เอกสารเก่าอ้างชื่อผู้ขาย — ตัดทางล็อกอินแทน: ลบ session + credential)
+  const managed = await prisma.user.findFirst({ where: { id: userId, managedByStoreId: ctx.storeId }, select: { id: true } })
+  if (managed) {
+    await prisma.$transaction([prisma.session.deleteMany({ where: { userId } }), prisma.account.deleteMany({ where: { userId } })])
+  }
+
   revalidateMemberPages()
   return { ok: true, message: "ถอดพนักงานออกจากร้านแล้ว" }
 }

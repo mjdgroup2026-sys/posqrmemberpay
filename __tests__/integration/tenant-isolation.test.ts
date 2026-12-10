@@ -106,6 +106,7 @@ describe.skipIf(!dbReady)("การแยกข้อมูลตามร้�
       settings: await import("@/app/actions/settings"),
       "stock-docs": await import("@/app/actions/stock-docs"),
       "store-members": await import("@/app/actions/store-members"),
+      "staff-accounts": await import("@/app/actions/staff-accounts"),
       "store-lifecycle": await import("@/app/actions/store-lifecycle"),
       tables: await import("@/app/actions/tables"),
       onboarding: await import("@/app/actions/onboarding"),
@@ -532,6 +533,7 @@ describe.skipIf(!dbReady)("การแยกข้อมูลตามร้�
     ["getSalesByKind", (q, a) => q.getSalesByKind(a.storeId, { from: addDays(businessDayKey(), -29), to: businessDayKey() })],
     ["getTopItemsByKind", (q, a) => q.getTopItemsByKind(a.storeId, { from: addDays(businessDayKey(), -29), to: businessDayKey() }, "PRODUCT")],
     ["listSalesForExport", (q, a) => q.listSalesForExport(a.storeId, { from: addDays(businessDayKey(), -29), to: businessDayKey() }, null)],
+    ["listBillsForExport", (q, a) => q.listBillsForExport(a.storeId, { from: addDays(businessDayKey(), -29), to: businessDayKey() })],
     ["getPaymentBreakdown", (q, a) => q.getPaymentBreakdown(a.storeId, { from: addDays(businessDayKey(), -29), to: businessDayKey() })],
     // Phase 21 — เอกสารคลัง (id ของร้าน B ต้องได้ null)
     ["listStockDocuments", (q, a) => q.listStockDocuments(a.storeId, "RECEIPT", { from: addDays(businessDayKey(), -29), to: businessDayKey() })],
@@ -970,6 +972,17 @@ describe.skipIf(!dbReady)("การแยกข้อมูลตามร้�
         expect(
           (await testPrisma().storeMember.findUniqueOrThrow({ where: { userId_storeId: { userId: b.staffId, storeId: b.storeId } } })).role,
         ).toBe("STAFF"),
+    ],
+    // บัญชีพนักงานแบบ username — roleId ของร้าน B ต้องถูกปฏิเสธ (ไม่สร้างบัญชี) · รีเซ็ตรหัสผ่านพนักงานร้าน B ต้องไม่ถึง
+    [
+      "createStaffAccount",
+      (b) => makeFormData({ name: "พนักงานใหม่", username: "iso.staff", password: "password123", roleId: b.roleId }),
+      async () => expect(await testPrisma().user.count({ where: { username: "iso.staff" } })).toBe(0),
+    ],
+    [
+      "resetStaffPassword",
+      (b) => makeFormData({ userId: b.staffId, password: "password123" }),
+      async (b) => expect(await testPrisma().storeMember.count({ where: { userId: b.staffId, storeId: b.storeId } })).toBe(1),
     ],
     [
       "removeStoreMember",

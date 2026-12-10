@@ -1,4 +1,4 @@
-import type { SaleKind, SalesExportRow, StockSalesReport } from "@/lib/queries"
+import type { BillExportRow, SaleKind, SalesExportRow, StockSalesReport } from "@/lib/queries"
 import { PAYMENT_METHOD_LABEL, type PaymentMethodValue } from "@/lib/types"
 import { businessDayKey, formatHhMm, minuteOfBusinessDay } from "@/lib/day"
 
@@ -45,6 +45,41 @@ export function buildSalesCsv(rows: SalesExportRow[]): string {
         row.therapistLabel,
         row.tableCode,
         PAYMENT_METHOD_LABEL[row.paymentMethod as PaymentMethodValue] ?? row.paymentMethod,
+      ]
+        .map((cell) => csvCell(cell))
+        .join(","),
+    )
+  }
+  return `﻿${lines.join("\r\n")}\r\n`
+}
+
+const BILLS_HEADER = [
+  "วันที่", "เวลา", "เลขบิล", "ช่องทาง", "โต๊ะ/ห้อง", "ยอดรายการ", "ค่าบริการ", "ส่วนลด", "ยอดสุทธิ",
+  "วิธีชำระ", "เลขอ้างอิง", "ผู้ขาย", "สมาชิก", "สถานะ", "เหตุผลยกเลิก",
+]
+
+/// CSV ระดับบิล — 1 แถว = 1 บิล · BOM + กันสูตร Excel เหมือนไฟล์รายการขาย
+/// ยอดสุทธิ = ยอดรายการ + ค่าบริการ − ส่วนลด (บิลที่ยกเลิกยังแสดงยอดเดิมไว้ แต่สถานะ "ยกเลิก" — กรองออกเองตอนรวมยอด)
+export function buildBillsCsv(rows: BillExportRow[]): string {
+  const lines = [BILLS_HEADER.map(csvCell).join(",")]
+  for (const row of rows) {
+    lines.push(
+      [
+        businessDayKey(row.soldAt),
+        formatHhMm(minuteOfBusinessDay(row.soldAt)),
+        row.saleNumber,
+        CHANNEL_LABEL[row.channel] ?? row.channel,
+        row.tableCode,
+        row.itemsTotal.toFixed(2),
+        row.serviceCharge.toFixed(2),
+        row.discount.toFixed(2),
+        row.total.toFixed(2),
+        PAYMENT_METHOD_LABEL[row.paymentMethod as PaymentMethodValue] ?? row.paymentMethod,
+        row.paymentReference,
+        row.cashierName,
+        row.memberPhone,
+        row.status === "VOIDED" ? "ยกเลิก" : "สำเร็จ",
+        row.voidReason,
       ]
         .map((cell) => csvCell(cell))
         .join(","),

@@ -273,7 +273,7 @@ export async function listUsers(storeId: string) {
       role: true,
       roleId: true,
       createdAt: true,
-      user: { select: { id: true, name: true, email: true, emailVerified: true, createdAt: true } },
+      user: { select: { id: true, name: true, email: true, emailVerified: true, createdAt: true, username: true, managedByStoreId: true } },
       permissionRole: { select: { name: true, isSystem: true } },
     },
   })
@@ -283,6 +283,9 @@ export async function listUsers(storeId: string) {
     name: m.user.name,
     email: m.user.email,
     emailVerified: m.user.emailVerified,
+    username: m.user.username,
+    /// บัญชีที่ร้านนี้สร้างให้ (username + รหัสผ่าน) — เจ้าของรีเซ็ตรหัสผ่านได้
+    managed: m.user.managedByStoreId === storeId,
     createdAt: m.user.createdAt,
     joinedAt: m.createdAt,
     storeRole: m.role,
@@ -3708,6 +3711,80 @@ export async function listSalesForExport(
     tableCode: row.tableCode,
     paymentMethod: row.paymentMethod,
   }))
+}
+
+export type BillExportRow = {
+  soldAt: Date
+  saleNumber: string
+  channel: string
+  tableCode: string | null
+  itemsTotal: number
+  serviceCharge: number
+  discount: number
+  total: number
+  paymentMethod: string
+  paymentReference: string | null
+  cashierName: string
+  memberPhone: string | null
+  status: "COMPLETED" | "VOIDED"
+  voidReason: string | null
+}
+
+/// บิลทีละบิลสำหรับไฟล์ CSV ระดับบิล — 1 แถว = 1 บิล เรียงตามเวลาขาย
+/// `includeVoided` = false นับเฉพาะบิลที่ปิดแล้ว (ตรงกับยอดบนหน้ารายงาน) · true รวมบิลที่ยกเลิกพร้อมสถานะ/เหตุผล
+/// ยอดรายการ = ผลรวม SaleItem.subtotal · ค่าบริการ = Sale.subtotal − ยอดรายการ (บิลหน้าร้าน/กลับบ้านเป็น 0) ·
+/// ผ่าน forStore ทั้งก้อน (ไม่มี raw SQL) จึงเห็นเฉพาะบิลของร้านนี้
+export async function listBillsForExport(
+  storeId: string,
+  range: { from: string; to: string },
+  includeVoided = true,
+): Promise<BillExportRow[]> {
+  const db = forStore(storeId)
+  const { start, end } = reportRange(range.from, range.to)
+  const sales = await db.sale.findMany({
+    where: {
+      createdAt: { gte: start, lt: end },
+      ...(includeVoided ? {} : { status: "COMPLETED" as const }),
+    },
+    orderBy: [{ createdAt: "asc" }, { saleNumber: "asc" }],
+    select: {
+      createdAt: true,
+      saleNumber: true,
+      channel: true,
+      subtotal: true,
+      discount: true,
+      total: true,
+      paymentMethod: true,
+      paymentReference: true,
+      status: true,
+      voidReason: true,
+      cashierId: true,
+      cashier: { select: { name: true } },
+      session: { select: { table: { select: { code: true } } } },
+      pointTx: { select: { member: { select: { phone: true } } } },
+      items: { select: { subtotal: true } },
+    },
+  })
+  return sales.map((sale) => {
+    const itemsTotal = sale.items.reduce((sum, item) => sum + toNumber(item.subtotal), 0)
+    const subtotal = toNumber(sale.subtotal)
+    return {
+      soldAt: sale.createdAt,
+      saleNumber: sale.saleNumber,
+      channel: sale.channel,
+      tableCode: sale.session?.table.code ?? null,
+      itemsTotal: Math.round(itemsTotal * 100) / 100,
+      serviceCharge: Math.max(0, Math.round((subtotal - itemsTotal) * 100) / 100),
+      discount: toNumber(sale.discount),
+      total: toNumber(sale.total),
+      paymentMethod: sale.paymentMethod,
+      paymentReference: sale.paymentReference,
+      cashierName: sale.cashierId === SYSTEM_USER_ID ? "ระบบ (ปิดบิลอัตโนมัติ)" : sale.cashier.name,
+      memberPhone: sale.pointTx?.member.phone ?? null,
+      status: sale.status,
+      voidReason: sale.voidReason,
+    }
+  })
 }
 
 /// พนักงานนวดคนเดียว (หน้าประวัติรายคน) — คืน null เมื่อไม่ใช่ของร้านนี้

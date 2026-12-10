@@ -77,7 +77,15 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
           </Link>
           <a href={exportHref()} className="btn btn-subtle" download>
             <IconDownload size={17} aria-hidden />
-            ดาวน์โหลด CSV
+            CSV รายการขาย
+          </a>
+          <a
+            href={`/api/reports/bills-csv?${new URLSearchParams({ from: range.from, to: range.to }).toString()}`}
+            className="btn btn-subtle"
+            download
+          >
+            <IconDownload size={17} aria-hidden />
+            CSV ระดับบิล
           </a>
         </div>
       </div>

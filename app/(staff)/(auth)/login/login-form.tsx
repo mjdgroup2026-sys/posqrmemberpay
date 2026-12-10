@@ -42,11 +42,14 @@ export function LoginForm() {
     setPending(true)
 
     const form = new FormData(event.currentTarget)
-    const email = String(form.get("email") ?? "")
-    const { error: authError } = await authClient.signIn.email({
-      email,
-      password: String(form.get("password") ?? ""),
-    })
+    // ช่องเดียวรับทั้งอีเมล (เจ้าของ/พนักงานที่ได้รับเชิญ) และชื่อผู้ใช้ (พนักงานที่เจ้าของร้านสร้างให้) — มี @ = อีเมล
+    const identifier = String(form.get("identifier") ?? "").trim()
+    const password = String(form.get("password") ?? "")
+    const isEmail = identifier.includes("@")
+    const email = isEmail ? identifier : ""
+    const { error: authError } = isEmail
+      ? await authClient.signIn.email({ email, password })
+      : await authClient.signIn.username({ username: identifier, password })
 
     if (authError) {
       setPending(false)
@@ -67,7 +70,7 @@ export function LoginForm() {
       <div>
         <h1 className="t-h2">เข้าสู่ระบบ</h1>
         <p className="t-caption" style={{ marginTop: 4 }}>
-          กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งานระบบหลังร้าน
+          กรอกอีเมลหรือชื่อผู้ใช้ และรหัสผ่านเพื่อเข้าใช้งานระบบหลังร้าน
         </p>
       </div>
 
@@ -80,10 +83,10 @@ export function LoginForm() {
       ) : null}
 
       <div className="field">
-        <label className="t-small" htmlFor="email">
-          อีเมล
+        <label className="t-small" htmlFor="identifier">
+          อีเมลหรือชื่อผู้ใช้
         </label>
-        <input id="email" name="email" type="email" className="input" required autoComplete="email" />
+        <input id="identifier" name="identifier" type="text" className="input" required autoComplete="username" autoCapitalize="none" />
       </div>
 
       <div className="field">

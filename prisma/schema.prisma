@@ -297,15 +297,21 @@ model RolePermission {
 }
 
 model User {
-  id              String   @id @default(cuid())
-  name            String
-  email           String   @unique
-  emailVerified   Boolean  @default(false)
-  image           String?
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  emailVerified    Boolean  @default(false)
+  image            String?
   /// ผู้ดูแลแพลตฟอร์ม (เรา) — คนละแกนกับ StoreMember.role และไม่ผูกกับร้านใด (Phase 13)
-  isPlatformAdmin Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  isPlatformAdmin  Boolean  @default(false)
+  /// ชื่อผู้ใช้ล็อกอิน (ปลั๊กอิน username ของ Better Auth) — unique ทั้งระบบ · null = ล็อกอินด้วยอีเมลอย่างเดียว
+  username         String?  @unique
+  displayUsername  String?
+  /// บัญชีพนักงานที่เจ้าของร้านสร้างให้เอง (username + รหัสผ่าน ไม่มีอีเมลจริง · ข้ามการยืนยันอีเมล) — ชี้ร้านที่สร้าง
+  /// เจ้าของร้านนั้นเท่านั้นที่รีเซ็ตรหัสผ่าน/ปิดบัญชีได้ · ไม่ใช่ FK โดยตั้งใจ (ร้านถูกลบก็ไม่กระทบแถวผู้ใช้)
+  managedByStoreId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   storeMemberships          StoreMember[]
   platformSettingUpdates    PlatformSetting[]
@@ -331,6 +337,7 @@ model User {
   reopenedClosings          CashierClosing[]    @relation("ClosingReopenedBy")
   closedStores              Store[]             @relation("StoreClosedBy")
 
+  @@index([managedByStoreId])
   @@map("user")
 }
 
@@ -484,32 +491,32 @@ model SaleItem {
 
 /// บันทึกปิดยอดประจำวัน — immutable แก้/ลบผ่าน UI ไม่ได้
 model CashierClosing {
-  id               String   @id @default(cuid())
+  id               String    @id @default(cuid())
   storeId          String
   cashierId        String
-  closingDate      DateTime @db.Date
+  closingDate      DateTime  @db.Date
   /// รอบที่เท่าไรของวันนั้น (เริ่ม 1) — ปิดหลายรอบต่อวันได้ รอบถัดไปนับเฉพาะบิลที่ยังไม่ถูกปิด (Sale.closingId null)
-  roundNo          Int      @default(1)
-  totalSales       Decimal  @db.Decimal(12, 2)
-  totalCash        Decimal  @db.Decimal(12, 2)
-  totalTransfer    Decimal  @db.Decimal(12, 2)
-  totalQR          Decimal  @db.Decimal(12, 2)
+  roundNo          Int       @default(1)
+  totalSales       Decimal   @db.Decimal(12, 2)
+  totalCash        Decimal   @db.Decimal(12, 2)
+  totalTransfer    Decimal   @db.Decimal(12, 2)
+  totalQR          Decimal   @db.Decimal(12, 2)
   /// บัตร (EDC) ที่ปิดบิลด้วยแคชเชียร์คนนี้ — ก่อน 20g (2026-09-24) คอลัมน์นี้รวมพร้อมเพย์ไว้ด้วย migration แยกออกให้แล้ว
-  totalCard        Decimal  @default(0) @db.Decimal(12, 2)
+  totalCard        Decimal   @default(0) @db.Decimal(12, 2)
   /// พร้อมเพย์ (MJD Mobile Order) — แยกจากบัตรใน 20g เพื่อเทียบกับยอดเข้าบัญชีธนาคาร
-  totalPromptPay   Decimal  @default(0) @db.Decimal(12, 2)
-  billCount        Int      @default(0)
-  voidedCount      Int      @default(0)
-  countedCash      Decimal  @db.Decimal(12, 2)
-  difference       Decimal  @db.Decimal(12, 2)
+  totalPromptPay   Decimal   @default(0) @db.Decimal(12, 2)
+  billCount        Int       @default(0)
+  voidedCount      Int       @default(0)
+  countedCash      Decimal   @db.Decimal(12, 2)
+  difference       Decimal   @db.Decimal(12, 2)
   /// ยอดจริงของช่องทางอื่นที่แคชเชียร์กรอกเทียบ (20g) — ไม่บังคับ · null = ไม่ได้กรอก (ไม่มีส่วนต่าง)
   /// ส่วนต่างไม่เก็บ คำนวณตอนแสดง (counted − total) — เงินสดยังเก็บ `difference` เหมือนเดิมเพราะเป็นกติกาเดิม
-  countedTransfer  Decimal? @db.Decimal(12, 2)
-  countedQR        Decimal? @db.Decimal(12, 2)
-  countedPromptPay Decimal? @db.Decimal(12, 2)
-  countedCard      Decimal? @db.Decimal(12, 2)
+  countedTransfer  Decimal?  @db.Decimal(12, 2)
+  countedQR        Decimal?  @db.Decimal(12, 2)
+  countedPromptPay Decimal?  @db.Decimal(12, 2)
+  countedCard      Decimal?  @db.Decimal(12, 2)
   note             String?
-  closedAt         DateTime @default(now())
+  closedAt         DateTime  @default(now())
   /// เปิดรอบใหม่ (2026-09-30) — ไม่ null = รอบนี้ถูกเปิดใหม่แล้ว: บิลถูกถอดกลับเป็น "ยังไม่ปิดรอบ" ·
   /// แถวคงไว้เป็นประวัติ (ยอด ณ ตอนปิด) แต่ไม่นับในสรุปใด ๆ · ตั้งได้ทางเดียวคือ reopenCashierClosing
   reopenedAt       DateTime?
@@ -519,9 +526,9 @@ model CashierClosing {
   /// ตั้งที่ `resumeSales` เท่านั้น · ตัดสินที่ `getSalesLock()` ใน lib/queries.ts ที่เดียว
   salesResumedAt   DateTime?
 
-  store      Store @relation(fields: [storeId], references: [id])
-  cashier    User  @relation("ClosingCashier", fields: [cashierId], references: [id])
-  reopenedBy User? @relation("ClosingReopenedBy", fields: [reopenedById], references: [id])
+  store      Store  @relation(fields: [storeId], references: [id])
+  cashier    User   @relation("ClosingCashier", fields: [cashierId], references: [id])
+  reopenedBy User?  @relation("ClosingReopenedBy", fields: [reopenedById], references: [id])
   sales      Sale[]
 
   @@unique([storeId, cashierId, closingDate, roundNo])
@@ -1173,23 +1180,23 @@ enum StoreRole {
 /// 1 ร้าน = 1 สาขา — ทุกตารางรากของข้อมูลขายมี storeId ชี้มาที่นี่
 /// ห้ามใช้ชื่อ Member (นั่นคือลูกค้าสะสมแต้มของร้าน)
 model Store {
-  id                String      @id @default(cuid())
+  id                String        @id @default(cuid())
   /// ใช้ใน URL/รายงาน/สคริปต์ — ร้านแรกที่ migrate มาจาก v1 คือ "default"
-  slug              String      @unique
+  slug              String        @unique
   name              String
-  status            StoreStatus @default(ACTIVE)
+  status            StoreStatus   @default(ACTIVE)
   /// ค่า denormalized จากแถว StoreSubscription PAID ล่าสุด (Phase 14b) — อัปเดตในทรานแซคชันเดียวกับการยืนยันเสมอ
   /// planExpiresAt null = ยังไม่มีแพ็กเกจ → ขายไม่ได้ (requireSellingStore) · ร้านเดิมก่อนระบบค่าใช้งาน backfill ถึง 2099
   planTier          PlanTier?
-  tableLimit        Int         @default(12)
+  tableLimit        Int           @default(12)
   planExpiresAt     DateTime?
   /// ระดับเตือนหมดอายุที่ส่งอีเมลไปแล้ว (0/7/3/1) — กันส่งซ้ำ รีเซ็ตเป็น 0 เมื่อต่ออายุ
-  expiryNoticeLevel Int         @default(0)
+  expiryNoticeLevel Int           @default(0)
   /// แบรนด์ที่สาขานี้อยู่ใต้ (Phase 14c) — null = ร้านสาขาเดียว ไม่ต้องมี Brand
   brandId           String?
   /// วิธีรับเงินจากลูกค้าของร้านนี้ (Phase 15) — เงินเข้าบัญชีร้านโดยตรงทุกระดับ ไม่มี gateway โอนต่อ
   /// SCB_BILLER ตั้งได้เฉพาะผู้ดูแลแพลตฟอร์ม (15a ยังใช้ credential SCB จาก env ของแพลตฟอร์ม — 15c ย้ายเป็นต่อร้าน)
-  paymentMode       PaymentMode @default(PROMPTPAY_DIRECT)
+  paymentMode       PaymentMode   @default(PROMPTPAY_DIRECT)
   /// เจ้าของปิดร้าน (status = CLOSED · 2026-09-30) — ล้างเป็น null เมื่อเปิดร้านอีกครั้ง · ตั้งผ่าน lib/store-lifecycle.ts เท่านั้น
   closedAt          DateTime?
   closedById        String?
@@ -1197,8 +1204,8 @@ model Store {
   /// โมดูลที่ผู้ดูแลแพลตฟอร์มปิดไว้ (2026-09-30) — ว่าง = ได้ครบทุกโมดูล (ค่าเริ่มต้นของทุกร้าน) · ปิดแล้วข้อมูลไม่ถูกแตะ
   /// ด่านอยู่ที่ permissionsFromContext() (ตัด resource ของโมดูลที่ปิด แม้เป็น OWNER) + getStoreSettings() (สวิตช์สปา/สมาชิก)
   disabledModules   StoreModule[] @default([])
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   brand             Brand?              @relation(fields: [brandId], references: [id], onDelete: SetNull)
   closedBy          User?               @relation("StoreClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
@@ -1384,12 +1391,12 @@ enum SubscriptionPaymentMethod {
 /// · `promptPayId` = บัญชีที่ร้านโอนค่าใช้งานเข้า (เดิมอยู่ใน env PLATFORM_PROMPTPAY_ID ซึ่งยังเป็น fallback) — **คนละเรื่องกับพร้อมเพย์ของร้าน** (StorePaymentConfig)
 /// · อ่านผ่าน `getPlatformPromptPay()` ใน lib/platform-settings.ts เท่านั้น · แก้ได้เฉพาะผู้ดูแลแพลตฟอร์ม
 model PlatformSetting {
-  id            String    @id @default("platform")
+  id            String   @id @default("platform")
   promptPayId   String?
   /// ชื่อบัญชีผู้รับ — โชว์ใต้ QR ให้ร้านเทียบกับชื่อในแอปธนาคารก่อนโอน
   promptPayName String?
   updatedById   String?
-  updatedAt     DateTime  @updatedAt
+  updatedAt     DateTime @updatedAt
 
   updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
