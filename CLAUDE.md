@@ -45,6 +45,7 @@ POS หน้าร้าน (retail, `Sale.channel = RETAIL_POS`) กับ **M
 | `PAYMENT_CONFIG_KEY` | (Phase 15c) กุญแจ AES-256-GCM เข้ารหัส credential SCB ที่ร้านกรอกเอง — 32 ไบต์ base64url · ไม่ตั้ง = ร้านผูก SCB เองไม่ได้ (fail closed) แต่ร้าน `default` ยังใช้ `SCB_*` env เป็น fallback · **เปลี่ยนกุญแจ = credential ทุกร้านถอดไม่ออก** ห้าม rotate โดยไม่มีแผน |
 | `PLATFORM_PROMPTPAY_ID` | **(2026-10-05) เป็นแค่ fallback แล้ว — ผู้ดูแลตั้งเลข+ชื่อบัญชีที่ `/admin/settings` (ตาราง `platform_setting` · อ่านผ่าน `getPlatformPromptPay()` ใน `lib/platform-settings.ts` เท่านั้น · ค่าในฐานชนะ env)** · พร้อมเพย์ของ "แพลตฟอร์ม" ที่ร้านโอนค่าใช้งานเข้า (Phase 14b) — **คนละเรื่องกับเลขพร้อมเพย์รับเงินลูกค้าของร้าน ซึ่งตั้งแต่ Phase 15a อยู่ในฐานข้อมูล (`StorePaymentConfig`) ไม่ใช่ env** (env `PROMPTPAY_ID` เดิมถอดออกแล้ว) · เว้นว่าง = หน้า `/billing` ไม่มี QR ให้สแกน |
 | `CRON_SECRET` | secret ใน path `GET /api/cron/plan-expiry/<secret>` ที่ `ops/plan-expiry-cron.sh` ยิงวันละครั้ง (09:10) ส่งอีเมลเตือน 7/3/1 วัน · ≥ 16 ตัว · เว้นว่าง = 401 (แบนเนอร์ในแอปยังขึ้น) |
+| `GEMINI_API_KEY` / `GROQ_API_KEY` / `AI_GEMINI_MODEL` / `AI_GROQ_MODEL` | ผู้ช่วย AI หลังบ้าน (Phase 22) — ไม่ตั้ง key ทั้งคู่ = ปิดทั้งฟีเจอร์ · Gemini หลัก Groq สำรอง · โควตาใช้ร่วมกันทุกร้าน · `AI_PROVIDER=mock` ใช้ได้เฉพาะ dev/เทส |
 | `BETTER_AUTH_TRUSTED_ORIGINS` | origin เพิ่มเติมที่ยอมให้ล็อกอิน/ออกจากระบบ (คั่น comma · `lib/auth-origins.ts`) — production ไม่ตั้ง = เฉพาะ `BETTER_AUTH_URL` (ค่าที่ควรเป็น) · dev ยอม `localhost`/`127.0.0.1` พอร์ตเดียวกันให้เอง · IP ในวง LAN ต้องใส่เอง |
 | `SIGNUP_OPEN` | `true` = ใครก็สมัครได้ (Phase 14a) · ไม่ตั้ง = allowlist `SIGNUP_ALLOWED_*` เดิม / ปิดสมัคร (fail closed) — **production ต้องตั้งเป็น `true` ตอน deploy 14a** · 🔥 **env ใหม่ทุกตัวต้องประกาศใน `environment:` ของ `docker-compose.prod.yml` ด้วย** ตั้งใน `.env` บน VPS อย่างเดียวไม่ถึงคอนเทนเนอร์ (compose ไม่ใช้ `env_file`) |
 
@@ -158,6 +159,11 @@ POS หน้าร้าน (retail, `Sale.channel = RETAIL_POS`) กับ **M
    · **(Phase 17c) บิลอาหารกลับบ้านใช้ `channel = TAKEAWAY` และ `tableSessionId = null`** — แยกจาก `MOBILE_ORDER`
    ที่ต้องมี session เสมอ · ออกจาก `createTakeawaySale` ทางเดียว (บิล + `MobileOrder(TAKEAWAY)` ในทรานแซคชันเดียว)
    ไม่คิดค่าบริการและไม่แตะสต็อก เพราะเมนูอาหารไม่มีสต็อกในระบบ
+14. **(Phase 22) ผู้ช่วย AI หลังบ้าน อ่านอย่างเดียว และเปิดเผยไม่เกินที่ผู้ถามเห็นบนหน้าจอ** — เรียกข้อมูลผ่าน tool ใน `lib/ai/` เท่านั้น ·
+   `storeId`/ผู้ใช้มาจาก session ห้ามเป็นพารามิเตอร์ของ tool · เพิ่ม tool/ส่วนข้อมูลใหม่ต้องตรวจสิทธิ์รายส่วนแบบ `lib/ai/daily-summary.ts`
+   และเพิ่มเทสใน `ai-assistant.test.ts` · ห้ามเพิ่ม tool ที่เขียนข้อมูลหรือรัน SQL อิสระ · ห้ามส่งอีเมล เบอร์โทร ref1 สลิป credential ให้ LLM ·
+   **ฝั่งลูกค้าห้ามมีทางเข้า** · เปิดรายร้านด้วย `Store.aiEnabled` (ผู้ดูแลแพลตฟอร์ม) + env `GEMINI_API_KEY`/`GROQ_API_KEY` (ไม่มี = ปิด) ·
+   ส่วนต่างปิดยอดของคนอื่นต้องมี `CLOSING_VARIANCE:VIEW` (แคชเชียร์ห้ามเห็นของกัน)
 
 ## คำสั่งที่ใช้บ่อย
 

@@ -118,3 +118,23 @@ export async function setStoreModules(formData: FormData): Promise<ActionResult>
         : `บันทึกแล้ว — ปิด ${modules.map((m) => MODULE_LABEL[m]).join(", ")}`,
   }
 }
+
+/// เปิด/ปิดผู้ช่วย AI ของร้าน (Phase 22) — ผู้ดูแลแพลตฟอร์มเท่านั้น เพราะโควตา LLM ใช้ร่วมกันทุกร้าน
+export async function setStoreAiEnabled(formData: FormData): Promise<ActionResult> {
+  try {
+    await requirePlatformAdmin()
+  } catch (error) {
+    return { ok: false, error: storeErrorMessage(error) }
+  }
+
+  const storeId = String(formData.get("storeId") ?? "")
+  const enabled = formData.get("enabled") === "true"
+  if (!storeId) return { ok: false, error: "ไม่พบร้านนี้" }
+
+  const result = await prisma.store.updateMany({ where: { id: storeId }, data: { aiEnabled: enabled } })
+  if (result.count === 0) return { ok: false, error: "ไม่พบร้านนี้" }
+
+  revalidatePath(`/admin/stores/${storeId}`)
+  revalidatePath("/", "layout")
+  return { ok: true, message: enabled ? "เปิดผู้ช่วย AI ให้ร้านแล้ว" : "ปิดผู้ช่วย AI ของร้านแล้ว" }
+}

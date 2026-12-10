@@ -81,4 +81,6 @@ export {
   // หน้าติดต่อทีมงาน (2026-10-05)
   PhoneCall as IconPhoneCall,
   Headset as IconSupport,
+  // Phase 22 — ผู้ช่วย AI
+  Sparkles as IconAssistant,
 } from "lucide-react"

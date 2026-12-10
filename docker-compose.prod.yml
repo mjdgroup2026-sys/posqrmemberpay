@@ -56,6 +56,11 @@ x-app-base: &app-base
     # ค่าใช้งานแบบต่ออายุ (Phase 14b) — พร้อมเพย์ของแพลตฟอร์ม + secret ของ cron เตือนหมดอายุ
     PLATFORM_PROMPTPAY_ID: ${PLATFORM_PROMPTPAY_ID:-}
     CRON_SECRET: ${CRON_SECRET:-}
+    # ผู้ช่วย AI หลังบ้าน (Phase 22) — ไม่ตั้ง key = ปิดทั้งฟีเจอร์ · โควตาใช้ร่วมกันทุกร้าน
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    AI_GEMINI_MODEL: ${AI_GEMINI_MODEL:-}
+    AI_GROQ_MODEL: ${AI_GROQ_MODEL:-}
     # SCB Open API — ไม่ตั้ง = ถอยไปใช้ QR พร้อมเพย์ที่สร้างเอง (พนักงานกดยืนยันเอง)
     # ตั้งครบเมื่อไหร่ SCB จะเป็นคนออก QR ให้ ซึ่งพก ref1 ไปด้วยจึงปิดบิลอัตโนมัติได้
     SCB_API_BASE: ${SCB_API_BASE:-}

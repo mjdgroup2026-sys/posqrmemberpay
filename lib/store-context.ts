@@ -33,6 +33,8 @@ export type StoreContext = {
   plan: StorePlan
   /// โมดูลที่ผู้ดูแลแพลตฟอร์มปิดไว้ (2026-09-30) — ว่าง = ได้ครบ · ใช้ตัดสิทธิ์ใน permissionsFromContext() (lib/modules.ts)
   disabledModules: StoreModule[]
+  /// ผู้ช่วย AI เปิดให้ร้านนี้หรือยัง (Phase 22)
+  aiEnabled: boolean
   role: StoreRole
   /// บทบาท matrix สิทธิ์ F1–F9 ในร้านนี้ (null = ยังไม่กำหนด) — OWNER ไม่ใช้ค่านี้
   permissionRoleId: string | null
@@ -55,6 +57,7 @@ const STORE_SELECT = {
   tableLimit: true,
   planExpiresAt: true,
   disabledModules: true,
+  aiEnabled: true,
   brand: { select: { id: true, name: true, ownerId: true } },
 } as const
 
@@ -133,6 +136,7 @@ export async function loadStoreContext(
       store: { id: store.id, slug: store.slug, name: store.name, status: store.status },
       plan: { tier: store.planTier, tableLimit: store.tableLimit, expiresAt: store.planExpiresAt },
       disabledModules: store.disabledModules,
+      aiEnabled: store.aiEnabled,
       role: chosen.role,
       permissionRoleId: chosen.role === "OWNER" ? null : chosen.roleId,
       brand: store.brand ? { id: store.brand.id, name: store.brand.name, isOwner: store.brand.ownerId === user.id } : null,

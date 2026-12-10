@@ -7,6 +7,8 @@ import { formatBaht, formatDate, formatDateTime } from "@/lib/format"
 import { AdminStoreStatusButton } from "@/components/admin-store-status-button"
 import { AdminPaymentModeForm } from "@/components/admin-payment-mode-form"
 import { AdminStoreModules } from "@/components/admin-store-modules"
+import { AdminStoreAi } from "@/components/admin-store-ai"
+import { isAiConfigured } from "@/lib/ai/config"
 import { isStoreScbReady } from "@/lib/scb-store"
 import { isSlipVerificationConfigured } from "@/lib/slip-provider"
 import { ConfirmSubscriptionForm, GrantCustomDaysForm, SetTableLimitForm, VoidSubscriptionButton } from "@/components/admin-billing-controls"
@@ -107,6 +109,14 @@ export default async function AdminStoreDetailPage({ params }: PageProps<"/admin
           โมดูลที่ร้านใช้ได้
         </h2>
         <AdminStoreModules storeId={store.id} disabled={store.disabledModules} />
+      </section>
+
+      {/* ผู้ช่วย AI หลังบ้าน (Phase 22) — ค่าเริ่มต้นปิด */}
+      <section className="card-ui card-pad">
+        <h2 className="t-h2" style={{ marginBottom: 10 }}>
+          ผู้ช่วย AI
+        </h2>
+        <AdminStoreAi storeId={store.id} enabled={store.aiEnabled} configured={isAiConfigured()} />
       </section>
 
       {/* วิธีรับเงินของร้าน (Phase 15a) — SCB_BILLER ตั้งได้ที่นี่ที่เดียว */}

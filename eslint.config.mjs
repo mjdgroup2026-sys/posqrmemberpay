@@ -17,7 +17,7 @@ const eslintConfig = defineConfig([
   // import `@/lib/prisma` ตรง ๆ ใน action/query ได้เฉพาะจุดที่ต้องค้นข้ามร้านโดยตั้งใจ (เช่น สลับร้าน)
   // และต้องปิดกฎบรรทัดนั้นด้วย eslint-disable พร้อมเหตุผล — ให้คนรีวิวเห็นชัดว่าจงใจ
   {
-    files: ["app/actions/**/*.ts", "lib/queries.ts"],
+    files: ["app/actions/**/*.ts", "lib/queries.ts", "lib/ai/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

@@ -140,6 +140,8 @@ export type AdminStoreDetail = {
   paymentMode: PaymentMode
   /// โมดูลที่ปิดไว้ (2026-09-30)
   disabledModules: StoreModule[]
+  /// ผู้ช่วย AI (Phase 22)
+  aiEnabled: boolean
 }
 
 export async function getStoreForAdmin(storeId: string): Promise<AdminStoreDetail | null> {
@@ -156,6 +158,7 @@ export async function getStoreForAdmin(storeId: string): Promise<AdminStoreDetai
       planExpiresAt: true,
       paymentMode: true,
       disabledModules: true,
+      aiEnabled: true,
       paymentConfig: { select: { promptPayId: true } },
       _count: { select: { tables: true, members: true } },
       members: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } },
@@ -179,6 +182,7 @@ export async function getStoreForAdmin(storeId: string): Promise<AdminStoreDetai
     trialClaimed,
     paymentMode: store.paymentMode,
     disabledModules: store.disabledModules,
+    aiEnabled: store.aiEnabled,
   }
 }
 
