@@ -22,7 +22,7 @@ describe("lib/auth-errors — แปล error ของ Better Auth เป็น
   })
 
   it("รหัสผ่านผิด", () => {
-    expect(authErrorMessage({ code: "INVALID_EMAIL_OR_PASSWORD", status: 401 }, "sign-in")).toBe("อีเมลหรือรหัสผ่านไม่ถูกต้อง")
+    expect(authErrorMessage({ code: "INVALID_EMAIL_OR_PASSWORD", status: 401 }, "sign-in")).toBe("อีเมล/ชื่อผู้ใช้ หรือรหัสผ่านไม่ถูกต้อง")
   })
 
   it("error ที่ไม่รู้จักแนบ code/status ไว้ให้ตามสาเหตุได้ · ออกจากระบบใช้ข้อความของตัวเอง", () => {

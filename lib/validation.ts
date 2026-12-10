@@ -626,6 +626,33 @@ export const inviteMemberSchema = z.object({
   role: z.enum(["OWNER", "STAFF"], { message: "บทบาทในร้านไม่ถูกต้อง" }),
 })
 
+/// ชื่อผู้ใช้ล็อกอินของพนักงานที่เจ้าของร้านสร้างให้ — ตรงกับกติกาของปลั๊กอิน username (3–30 ตัว a-z 0-9 _ .) และเก็บเป็นตัวพิมพ์เล็ก
+const staffUsername = z
+  .string({ error: "กรุณากรอกชื่อผู้ใช้" })
+  .trim()
+  .toLowerCase()
+  .min(3, "ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร")
+  .max(30, "ชื่อผู้ใช้ยาวเกินไป (ไม่เกิน 30 ตัวอักษร)")
+  .regex(/^[a-z0-9_.]+$/, "ชื่อผู้ใช้ใช้ได้เฉพาะ a-z ตัวเลข _ และ . เท่านั้น")
+
+const staffPassword = z
+  .string({ error: "กรุณากรอกรหัสผ่าน" })
+  .min(8, "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร")
+  .max(128, "รหัสผ่านยาวเกินไป (ไม่เกิน 128 ตัวอักษร)")
+
+export const createStaffAccountSchema = z.object({
+  name: z.string({ error: "กรุณากรอกชื่อพนักงาน" }).trim().min(1, "กรุณากรอกชื่อพนักงาน").max(80, "ชื่อยาวเกินไป (ไม่เกิน 80 ตัวอักษร)"),
+  username: staffUsername,
+  password: staffPassword,
+  /// ว่าง = ยังไม่กำหนดบทบาท (เข้าได้เฉพาะ /settings จนกว่าเจ้าของจะกำหนด) · ต้องเป็น Role ของร้านนี้ — action เช็คเอง
+  roleId: z.string().trim().nullish().transform((v) => (v ? v : null)),
+})
+
+export const resetStaffPasswordSchema = z.object({
+  userId: requiredId("ไม่พบพนักงานที่ต้องการรีเซ็ตรหัสผ่าน"),
+  password: staffPassword,
+})
+
 export const inviteIdSchema = z.object({
   id: requiredId("ไม่พบคำเชิญที่ต้องการยกเลิก"),
 })
