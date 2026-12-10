@@ -1773,6 +1773,41 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
   cursor: pointer;
 }
+/* ปุ่มย่อเกาะมุมบนของปุ่มลอย */
+.assistant-min {
+  position: fixed;
+  right: 12px;
+  bottom: 62px;
+  z-index: 26;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+/* ย่อแล้วเหลือแถบบางติดขอบขวา */
+.assistant-tab {
+  position: fixed;
+  right: 0;
+  bottom: 96px;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  opacity: 0.75;
+  cursor: pointer;
+}
 .assistant-panel {
   display: flex;
   flex-direction: column;
@@ -1804,7 +1839,7 @@
   max-height: none;
 }
 /* เผื่อที่ท้ายหน้าไม่ให้ปุ่มลอยบังปุ่มแถวสุดท้าย */
-.app-shell:has(> .assistant-widget:not([hidden])) .content {
+.app-shell:has(> .assistant-widget:not([hidden]) > .assistant-fab) .content {
   padding-bottom: 96px;
 }
 @media (max-width: 900px) {

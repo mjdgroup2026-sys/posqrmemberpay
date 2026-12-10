@@ -32,7 +32,6 @@ import {
   IconDocument,
   IconReorder,
   IconHelp,
-  IconAssistant,
 } from "@/components/icons"
 import type { ResourceKey } from "@/lib/permissions"
 
@@ -60,8 +59,6 @@ const GROUPS: { title?: string; items: NavItem[] }[] = [
   {
     items: [
       { href: "/", label: "ภาพรวม", Icon: IconDashboard, resource: "DASHBOARD" },
-      // Phase 22 — โผล่เฉพาะร้านที่เปิดผู้ช่วย AI และบทบาทมีสิทธิ์
-      { href: "/assistant", label: "น้อง Berry ผู้ช่วย AI", Icon: IconAssistant, resource: "AI_ASSISTANT" },
       // Phase 21 (เจ้าของสั่ง 2026-09-28): ปิดเมนู POS หน้าร้าน — ขายสินค้าในสต็อกที่ "ขายอาหาร" แทน · /pos redirect ไปที่นั่น
       { href: "/pos/history", label: "ประวัติการขาย", Icon: IconReceipt, resource: "POS_HISTORY" },
       { href: "/pos/closing", label: "ปิดยอดประจำวัน", Icon: IconCalculator, resource: "POS_CLOSING" },

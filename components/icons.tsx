@@ -82,5 +82,6 @@ export {
   PhoneCall as IconPhoneCall,
   Headset as IconSupport,
   // Phase 22 — ผู้ช่วย AI
-  Sparkles as IconAssistant,
 } from "lucide-react"
+
+export { BerryIcon as IconAssistant } from "@/components/berry-icon"
