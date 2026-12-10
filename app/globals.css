@@ -1846,11 +1846,15 @@
   bottom: 20px;
   z-index: 25;
 }
+.assistant-fab svg {
+  width: 34px;
+  height: 34px;
+}
 .assistant-fab {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: 999px;
   background: var(--brand);
@@ -1862,12 +1866,12 @@
 .assistant-min {
   position: fixed;
   right: 12px;
-  bottom: 62px;
+  bottom: 56px;
   z-index: 26;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
@@ -1896,8 +1900,8 @@
 .assistant-panel {
   display: flex;
   flex-direction: column;
-  width: min(400px, calc(100vw - 24px));
-  height: min(600px, calc(100dvh - 40px));
+  width: min(340px, calc(100vw - 24px));
+  height: min(480px, calc(100dvh - 40px));
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -1908,8 +1912,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px 10px 16px;
+  padding: 6px 8px 6px 12px;
   border-bottom: 1px solid var(--line);
+}
+.assistant-panel-head h2 {
+  font-size: 0.9375rem;
 }
 .assistant-panel .assistant-chat {
   flex: 1;
@@ -1917,20 +1924,92 @@
   border: 0;
   box-shadow: none;
   border-radius: 0;
+  gap: 8px;
+  padding: 10px 12px;
 }
 .assistant-panel .assistant-log {
   flex: 1;
   min-height: 0;
   max-height: none;
+  gap: 8px;
+}
+.assistant-panel .t-body,
+.assistant-panel .alert-banner {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.assistant-panel .assistant-question,
+.assistant-panel .assistant-reply {
+  padding: 6px 10px;
+}
+.assistant-panel .btn {
+  height: 36px;
+  padding: 0 12px;
+}
+.assistant-panel .btn-sm {
+  height: auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+  text-align: left;
+}
+.assistant-panel .btn-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.assistant-panel .input {
+  height: 36px;
+}
+.assistant-panel .t-caption {
+  font-size: 0.75rem;
 }
 /* เผื่อที่ท้ายหน้าไม่ให้ปุ่มลอยบังปุ่มแถวสุดท้าย */
 .app-shell:has(> .assistant-widget:not([hidden]) > .assistant-fab) .content {
-  padding-bottom: 96px;
+  padding-bottom: 84px;
 }
 @media (max-width: 900px) {
   .assistant-panel {
     right: 12px;
     bottom: 12px;
+  }
+  /* ช่องกรอกต้อง 16px ขึ้นไป ไม่งั้น iPhone ซูมหน้าจอเองตอนแตะ */
+  .assistant-panel .input {
+    height: 40px;
+    font-size: 16px;
+  }
+  .assistant-panel .btn {
+    height: 40px;
+  }
+  .assistant-panel .btn-sm {
+    height: auto;
+    min-height: 32px;
+  }
+  .assistant-panel .btn-icon {
+    height: 32px;
+  }
+}
+/* มือถือ: แผ่นล่างจอ เหลือที่ด้านบนให้ยังเห็นหน้างาน */
+@media (max-width: 600px) {
+  .assistant-panel {
+    right: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    height: min(460px, 72dvh);
+  }
+  .assistant-fab {
+    right: 12px;
+    bottom: 12px;
+    width: 44px;
+    height: 44px;
+  }
+  .assistant-fab svg {
+    width: 30px;
+    height: 30px;
+  }
+  .assistant-min {
+    right: 4px;
+    bottom: 44px;
   }
 }
 @media print {
