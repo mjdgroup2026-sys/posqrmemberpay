@@ -1961,9 +1961,6 @@
 .assistant-panel .input {
   height: 36px;
 }
-.assistant-panel .t-caption {
-  font-size: 0.75rem;
-}
 /* เผื่อที่ท้ายหน้าไม่ให้ปุ่มลอยบังปุ่มแถวสุดท้าย */
 .app-shell:has(> .assistant-widget:not([hidden]) > .assistant-fab) .content {
   padding-bottom: 84px;

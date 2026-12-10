@@ -134,7 +134,6 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
           ส่ง
         </button>
       </form>
-      <p className="t-caption">คำตอบมาจาก AI อาจผิดพลาดได้ ตรวจตัวเลขสำคัญกับหน้ารายงานอีกครั้ง</p>
     </div>
   )
 }
