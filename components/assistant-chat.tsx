@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react"
 import { IconSend, IconSpinner } from "@/components/icons"
+import { ASSISTANT_NAME } from "@/lib/ai/suggestions"
 
 /// กล่องแชตผู้ช่วย AI (Phase 22) — ประวัติอยู่ใน state เท่านั้น (ไม่เก็บลงฐาน/เบราว์เซอร์)
 /// คำตอบแสดงเป็นข้อความธรรมดา ลิงก์กดได้เฉพาะหัวข้อคู่มือของระบบ ไม่โหลดรูป/ลิงก์ภายนอกจากโมเดล
@@ -90,7 +91,7 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
   return (
     <div className="card-ui card-pad assistant-chat">
       <div aria-live="polite" className="assistant-log">
-        {messages.length === 0 ? <p className="t-small">เริ่มจากคำถามตัวอย่างด้านล่าง หรือพิมพ์คำถามของคุณเอง</p> : null}
+        {messages.length === 0 ? <p className="t-small">สวัสดี {ASSISTANT_NAME} เอง เริ่มจากคำถามตัวอย่างด้านล่าง หรือพิมพ์คำถามของคุณได้เลย</p> : null}
         {messages.map((message, index) =>
           message.failed ? (
             <p key={index} className="alert-banner warning">
@@ -147,8 +148,8 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
           style={{ flex: 1, minWidth: 0 }}
           value={input}
           maxLength={MAX_QUESTION}
-          placeholder="พิมพ์คำถาม"
-          aria-label="คำถามถึงผู้ช่วย AI"
+          placeholder={`ถาม ${ASSISTANT_NAME}`}
+          aria-label={`คำถามถึง ${ASSISTANT_NAME}`}
           onChange={(event) => setInput(event.target.value)}
         />
         <button type="submit" className="btn btn-primary" disabled={pending || !input.trim()}>

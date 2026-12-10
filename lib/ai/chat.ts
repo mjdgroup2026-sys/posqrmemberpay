@@ -3,6 +3,7 @@ import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import type { AiActor } from "@/lib/ai/actor"
 import { createAssistantMcpServer } from "@/lib/ai/mcp-server"
+import { ASSISTANT_NAME } from "@/lib/ai/suggestions"
 import { getProviders, ProviderError, type LlmMessage, type LlmProvider, type LlmTool, type ToolCall } from "@/lib/ai/providers"
 import { businessDayKey } from "@/lib/day"
 import { RESOURCE_LABEL } from "@/lib/permissions"
@@ -21,7 +22,7 @@ export function buildSystemPrompt(actor: AiActor, now: Date = new Date()): strin
     .filter((resource) => actor.granted[resource]?.includes("VIEW"))
     .map((resource) => RESOURCE_LABEL[resource])
   return [
-    `คุณคือผู้ช่วยหลังบ้านของร้าน "${actor.storeName}" ในระบบ MJD Mobile Order`,
+    `คุณชื่อ ${ASSISTANT_NAME} เป็นผู้ช่วยหลังบ้านของร้าน "${actor.storeName}" ในระบบ MJD Mobile Order · ถ้าถูกถามชื่อให้ตอบว่าชื่อ ${ASSISTANT_NAME}`,
     `ผู้ถาม: ${actor.userName} (บทบาท: ${actor.roleName ?? "ยังไม่กำหนด"}) · วันนี้คือ ${businessDayKey(now)} (เวลาไทย)`,
     `สิ่งที่ผู้ถามเปิดดูได้: ${viewable.join(", ")}`,
     "กติกา:",

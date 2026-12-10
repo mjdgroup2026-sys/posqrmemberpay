@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { AssistantChat } from "@/components/assistant-chat"
 import { IconAssistant, IconClose } from "@/components/icons"
+import { ASSISTANT_NAME } from "@/lib/ai/suggestions"
 
 /// ปุ่มลอยมุมขวาล่างของผู้ช่วย AI (Phase 22) — layout เป็นคนตัดสินว่าใครเห็น
 ///
@@ -35,10 +36,10 @@ export function AssistantWidget({ storeId, suggestions }: { storeId: string; sug
   return (
     <div className="assistant-widget" hidden={HIDDEN_ON.some((pattern) => pattern.test(pathname))}>
       {started ? (
-        <section className="assistant-panel" role="dialog" aria-label="ผู้ช่วย AI" hidden={!open}>
+        <section className="assistant-panel" role="dialog" aria-label={`${ASSISTANT_NAME} ผู้ช่วย AI`} hidden={!open}>
           <div className="assistant-panel-head">
-            <h2 className="t-h3">ผู้ช่วย AI</h2>
-            <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="ปิดผู้ช่วย AI" onClick={() => setOpen(false)}>
+            <h2 className="t-h3">{ASSISTANT_NAME} · ผู้ช่วย AI</h2>
+            <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`ปิด ${ASSISTANT_NAME}`} onClick={() => setOpen(false)}>
               <IconClose size={18} aria-hidden />
             </button>
           </div>
@@ -49,8 +50,8 @@ export function AssistantWidget({ storeId, suggestions }: { storeId: string; sug
         <button
           type="button"
           className="assistant-fab"
-          aria-label="เปิดผู้ช่วย AI"
-          title="ผู้ช่วย AI"
+          aria-label={`เปิด ${ASSISTANT_NAME}`}
+          title={`ถาม ${ASSISTANT_NAME}`}
           onClick={() => {
             setStarted(true)
             setOpen(true)
