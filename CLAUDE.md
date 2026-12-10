@@ -694,6 +694,11 @@ backfill = รอบเดิมทุกแถวได้ salesResumedAt = clo
 
 **พนักงานแบบ username + รหัสผ่าน (2026-11-03 — โค้ดเสร็จ รอ merge/deploy)**: เจ้าของร้านเพิ่มพนักงานที่ `/users` ด้วยชื่อผู้ใช้ + รหัสผ่าน + เลือกบทบาท **โดยไม่ต้องส่งอีเมลเชิญ** (`createStaffAccount` ใน `app/actions/staff-accounts.ts` · `requireOwner()` · สร้างผ่าน `internalAdapter` + `emailVerified = true`) · ปลั๊กอิน `username` ของ Better Auth (migration `20261103090000_add_username_and_managed_staff` additive: `User.username` unique ทั้งระบบ, `displayUsername`, `managedByStoreId`) · อีเมลสังเคราะห์ `<username>@staff.invalid` (`lib/staff-account.ts` — สมัครเองด้วยโดเมนนี้ถูกปฏิเสธใน `lib/auth.ts`) · หน้า `/login` ช่องเดียวรับอีเมลหรือชื่อผู้ใช้ (มี `@` = อีเมล) · **การยืนยันอีเมลใช้เฉพาะเจ้าของที่สมัครเองผ่าน `/register`** · เจ้าของรีเซ็ตรหัสผ่านได้เฉพาะบัญชีที่ร้านนี้สร้าง (`managedByStoreId = ร้านนี้` · ออกจากระบบทุกเครื่อง) · ถอดพนักงานที่ร้านสร้างให้ (`removeStoreMember`) = ลบ session + credential ด้วย (ไม่งั้นไปสร้างร้านทดลองเองได้) แต่แถว user ยังอยู่ให้บิลเก่าอ้างชื่อ · ระบบเชิญทางอีเมลเดิมยังอยู่ · พนักงานผูกร้านเดียวในรอบแรก · ไม่มี env ใหม่ · เทส `staff-accounts.test.ts` 8 เคส
 
+**✅ น้อง Berry ผู้ช่วย AI (Phase 22) + CSV บิล + พนักงานแบบ username + แถบตะกร้ามือถือ — ขึ้น production 2026-12-10 (PR #93–#95 · cb0b5cd · backup `posmobileorderdb-20261210-192311.dump` · migration 3 ไฟล์)**:
+ผู้ช่วยปิดอยู่เป็นค่าเริ่มต้น (key บน VPS + `Store.aiEnabled`) · ชื่อ "น้อง Berry" (`ASSISTANT_NAME` ใน `lib/ai/suggestions.ts`) ลงท้าย "ค่ะ" · ทางเข้าคือปุ่มลอยมุมขวาล่าง ไม่มีเมนู ·
+คำตอบจัดรูปที่ `components/assistant-answer.tsx` (ห้ามใช้ HTML จากโมเดล · ลิงก์ได้เฉพาะ `/guide`)
+· 🔥 deploy ล้ม `Get "https://ghcr.io/v2/": denied` = PAT ใน secret `GHCR_PAT` หมดอายุ — สร้างใหม่ (`read:packages`) แล้ว `gh run rerun <id> --failed`
+
 **ยังไม่ได้ทำ**: **Phase 11 (LINE — เจ้าของสั่งข้ามไปก่อน 2026-09-16)** · เปิดใช้ 15b/15c จริง (รอ API key ตรวจสลิป / ย้าย credential SCB ของร้าน default) ·
 ทดสอบสแกน QR ด้วยมือถือจริง (Phase 9) · **Phase 18 เว็บสาธารณะค้นหาร้าน (`/explore` + Longdo Map + รีวิว) — ⛔ ยกเลิกแล้ว ไม่ทำในโปรเจกต์นี้ (เจ้าของสั่ง 2026-09-22) ห้ามหยิบมาทำ** — Phase 5 ปิดครบแล้ว 2026-09-17 (สมัครด้วยอีเมลจริงผ่าน: อีเมลเข้ากล่องหลัก · ยืนยันแล้วล็อกอินได้) —
 ลำดับงานทั้งหมดอยู่ที่ [`Docs/spec.md` §8](Docs/spec.md)
