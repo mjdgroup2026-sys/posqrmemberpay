@@ -91,7 +91,7 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
   return (
     <div className="card-ui card-pad assistant-chat">
       <div aria-live="polite" className="assistant-log">
-        {messages.length === 0 ? <p className="t-small">สวัสดี {ASSISTANT_NAME} เอง เริ่มจากคำถามตัวอย่างด้านล่าง หรือพิมพ์คำถามของคุณได้เลย</p> : null}
+        {messages.length === 0 ? <p className="t-small">สวัสดีค่ะ {ASSISTANT_NAME} เองค่ะ เริ่มจากคำถามตัวอย่างด้านล่าง หรือพิมพ์คำถามของคุณได้เลยค่ะ</p> : null}
         {messages.map((message, index) =>
           message.failed ? (
             <p key={index} className="alert-banner warning">
