@@ -2735,7 +2735,7 @@ enum ResourceKey {
 - [x] จำกัด 10 คำถาม/นาที/ผู้ใช้ · 100/วัน/ร้าน (นับในโปรเซส — รีเซ็ตเมื่อ deploy ยอมรับในเฟส 1)
 
 *22.6 หน้าจอ*
-- [x] `app/(staff)/(app)/assistant/page.tsx` (`requirePageAccess`) · `components/assistant-chat.tsx`
+- [x] `app/(staff)/(app)/assistant/page.tsx` (`requirePageAccess`) · `components/assistant-chat.tsx` · ปุ่มลอยมุมขวาล่าง `components/assistant-widget.tsx` (เจ้าของสั่ง 2026-12-10 · ซ่อนบนหน้าขาย ปิดบิล จอครัว)
 - [x] เมนูใน `sidebar.tsx` / `mobile-nav.tsx` · ไอคอนผ่าน `components/icons.tsx`
 - [x] ปุ่มคำถามตัวอย่างตามสิทธิ์ · ข้อความเมื่อโควตาเต็ม/ผู้ให้บริการล่ม · ล้างแชตเมื่อสลับร้าน/ออกจากระบบ
 

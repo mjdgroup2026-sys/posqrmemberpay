@@ -88,8 +88,8 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
   }
 
   return (
-    <div className="card-ui card-pad" style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 780 }}>
-      <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 10, minHeight: 220, maxHeight: "55vh", overflowY: "auto" }}>
+    <div className="card-ui card-pad assistant-chat">
+      <div aria-live="polite" className="assistant-log">
         {messages.length === 0 ? <p className="t-small">เริ่มจากคำถามตัวอย่างด้านล่าง หรือพิมพ์คำถามของคุณเอง</p> : null}
         {messages.map((message, index) =>
           message.failed ? (

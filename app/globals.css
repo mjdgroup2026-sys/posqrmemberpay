@@ -1733,3 +1733,88 @@
     }
   }
 }
+
+/* ───────── ผู้ช่วย AI (Phase 22) — กล่องแชต + ปุ่มลอยมุมขวาล่าง ───────── */
+.assistant-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 780px;
+}
+.assistant-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 220px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.assistant-widget[hidden],
+.assistant-panel[hidden] {
+  display: none;
+}
+/* z-index ต่ำกว่าฉากหลังของลิ้นชักเมนู (30) — เปิดเมนูบนจอเล็กแล้วต้องบังปุ่มได้ */
+.assistant-fab,
+.assistant-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 25;
+}
+.assistant-fab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+  cursor: pointer;
+}
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 24px));
+  height: min(600px, calc(100dvh - 40px));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.24);
+}
+.assistant-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.assistant-panel .assistant-chat {
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.assistant-panel .assistant-log {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+/* เผื่อที่ท้ายหน้าไม่ให้ปุ่มลอยบังปุ่มแถวสุดท้าย */
+.app-shell:has(> .assistant-widget:not([hidden])) .content {
+  padding-bottom: 96px;
+}
+@media (max-width: 900px) {
+  .assistant-panel {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+@media print {
+  .assistant-widget {
+    display: none !important;
+  }
+}

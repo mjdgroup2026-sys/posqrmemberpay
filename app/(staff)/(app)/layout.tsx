@@ -7,6 +7,8 @@ import { Sidebar } from "@/components/sidebar"
 import { Topbar } from "@/components/topbar"
 import { MobileNavBackdrop } from "@/components/mobile-nav"
 import { PlanExpiryBanner } from "@/components/plan-expiry-banner"
+import { AssistantWidget } from "@/components/assistant-widget"
+import { assistantSuggestions } from "@/lib/ai/suggestions"
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   // ร้านที่ทำงานอยู่ (Phase 13) — ไม่มีร้าน/ร้านถูกระงับ ยัง render shell ได้ (badge เป็น 0, เมนูว่าง)
@@ -73,6 +75,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
       </div>
+      {/* ผู้ช่วย AI (Phase 22) — granted ตัดสิทธิ์นี้ออกแล้วเมื่อร้านไม่ได้เปิดหรือไม่มี key · ด่านจริงอยู่ที่ API
+          key = สลับร้าน/ผู้ใช้แล้วประวัติแชตถูกล้าง */}
+      {permissions?.granted.AI_ASSISTANT?.includes("VIEW") ? (
+        <AssistantWidget
+          key={`${permissions.storeId}:${permissions.id}`}
+          storeId={permissions.storeId}
+          suggestions={assistantSuggestions(permissions.granted)}
+        />
+      ) : null}
     </div>
   )
 }
