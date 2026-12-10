@@ -18,12 +18,12 @@ describe("AssistantWidget", () => {
   it("กดปุ่มลอยแล้วเปิดแชต ปิดด้วยปุ่มหรือ Esc โดยข้อความที่พิมพ์ค้างยังอยู่", () => {
     render(widget())
     expect(screen.queryByRole("dialog")).toBeNull()
-    fireEvent.click(screen.getByRole("button", { name: "เปิด Berry" }))
+    fireEvent.click(screen.getByRole("button", { name: "เปิด น้อง Berry" }))
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "ค้างไว้" } })
-    fireEvent.click(screen.getByRole("button", { name: "ปิด Berry" }))
+    fireEvent.click(screen.getByRole("button", { name: "ปิด น้อง Berry" }))
     expect(screen.queryByRole("dialog")).toBeNull()
 
-    fireEvent.click(screen.getByRole("button", { name: "เปิด Berry" }))
+    fireEvent.click(screen.getByRole("button", { name: "เปิด น้อง Berry" }))
     expect(screen.getByRole("textbox")).toHaveValue("ค้างไว้")
     fireEvent.keyDown(window, { key: "Escape" })
     expect(screen.queryByRole("dialog")).toBeNull()
@@ -34,14 +34,14 @@ describe("AssistantWidget", () => {
     (path) => {
       pathname = path
       render(widget())
-      expect(screen.queryByRole("button", { name: "เปิด Berry" })).toBeNull()
+      expect(screen.queryByRole("button", { name: "เปิด น้อง Berry" })).toBeNull()
     },
   )
 
   it.each(["/", "/pos/closing", "/mobile-order/tables"])("แสดงบนหน้า %s", (path) => {
     pathname = path
     render(widget())
-    expect(screen.getByRole("button", { name: "เปิด Berry" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "เปิด น้อง Berry" })).toBeVisible()
   })
 
   it("คำถามตัวอย่างตามสิทธิ์ · ไม่เกิน 4", () => {
