@@ -42,6 +42,7 @@ export const SYSTEM_ROLE_PRESETS: RolePreset[] = [
       MO_POS: ["VIEW", "ADD"],
       SPA_THERAPISTS: ["VIEW", "ADD", "EDIT", "DELETE"],
       SPA_BOOKINGS: ["VIEW", "ADD", "EDIT", "DELETE"],
+      CLOSING_VARIANCE: ["VIEW"],
     },
   },
   {
@@ -67,6 +68,7 @@ export const SYSTEM_ROLE_PRESETS: RolePreset[] = [
       MO_POS: ["VIEW", "ADD"],
       SPA_THERAPISTS: ["VIEW", "ADD", "EDIT", "DELETE"],
       SPA_BOOKINGS: ["VIEW", "ADD", "EDIT", "DELETE"],
+      CLOSING_VARIANCE: ["VIEW"],
     },
   },
   {

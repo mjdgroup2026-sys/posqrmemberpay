@@ -732,6 +732,8 @@ enum ResourceKey {
 | `POS_CLOSING` | ✅ | ✅ | – | – | Add = สิทธิ์กดปิดยอด (F9) |
 | `REPORTS` | ✅ | – | – | – | ดูอย่างเดียวเสมอ (F7) |
 | `USERS` | ✅ | ✅ | ✅ | ✅ | Edit ครอบคลุมการเปลี่ยน Role ผู้ใช้อื่นด้วย — หน้า `/roles` ใช้สิทธิ์ `USERS:EDIT` เดียวกัน ไม่มี resource แยก |
+| `AI_ASSISTANT` | ✅ | – | – | – | *(Phase 22)* ใช้ผู้ช่วย AI · โผล่เฉพาะร้านที่ผู้ดูแลแพลตฟอร์มเปิดและเซิร์ฟเวอร์มี key · ค่าเริ่มต้นมีแค่ OWNER |
+| `CLOSING_VARIANCE` | ✅ | – | – | – | *(Phase 22)* ถามส่วนต่างปิดยอดของพนักงานคนอื่นผ่านผู้ช่วย · backfill ให้ผู้ดูแลระบบ/ผู้จัดการร้านเท่านั้น |
 
 ### บทบาทเริ่มต้น (seed)
 | บทบาท | สรุปสิทธิ์ |
@@ -2615,7 +2617,7 @@ enum ResourceKey {
 > ไม่มีโค้ด/migration/env ใดถูกสร้างขึ้นจากแผนนี้ · ถ้าวันหน้าจะทำ ให้ทำเป็นโปรเจกต์แยกและร่างใหม่ ไม่อ้างแผนเดิม
 > · เลข F24–F25 ที่เคยจองไว้ถูกนำไปใช้กับ Phase 19 แทน
 
-### 📝 Phase 22 — ผู้ช่วย AI หลังบ้าน (MCP Server + Gemini/Groq) — เฟส 1: F34–F35 · วางแผนแล้ว 2026-12-10 ยังไม่เริ่มเขียนโค้ด
+### 📝 Phase 22 — ผู้ช่วย AI หลังบ้าน (MCP Server + Gemini/Groq) — เฟส 1: F34–F35 · โค้ดเสร็จ 2026-12-10 · รอเจ้าของลองหน้าจริง + merge/deploy
 
 **ตัดสินใจแล้ว (เจ้าของสั่ง 2026-12-10)**
 - ใช้เฉพาะระบบหลังบ้าน **ไม่ให้ลูกค้าหน้าร้านใช้**
@@ -2639,7 +2641,7 @@ enum ResourceKey {
 
 | Tool | ข้อมูลจาก | สิทธิ์ |
 |---|---|---|
-| `guide_search(query)` → รายชื่อหัวข้อ · `guide_read(sectionId)` | `GUIDE_GROUPS` | `AI_ASSISTANT:VIEW` |
+| `guide_read(sectionId)` (รายชื่อหัวข้ออยู่ใน description ของ tool) | `GUIDE_GROUPS` | `AI_ASSISTANT:VIEW` |
 | `daily_summary(date)` ส่วนยอดขาย | `getSalesByKind`, `getPaymentBreakdown` | `REPORTS:VIEW` |
 | ↳ บิลยกเลิก | `listSales` (VOIDED) | `POS_HISTORY:VIEW` |
 | ↳ การปิดรอบทั้งร้าน (ใครยังไม่ปิด) | `getStoreDaySummary` | `REPORTS:VIEW` |
@@ -2648,7 +2650,9 @@ enum ResourceKey {
 | ↳ บิลรอธนาคารยืนยัน | `listPaymentsAwaitingCallback` | `MO_NOTIFICATIONS:VIEW` |
 | ↳ สินค้าใกล้หมด | `getLowStockProducts` | `PRODUCTS:VIEW` (โมดูล `INVENTORY`) |
 
-- คู่มือมีขนาดราว 43 KB **ห้ามยัดทั้งเล่มเข้า prompt** — ค้นหัวข้อก่อนแล้วอ่านทีละหัวข้อ
+- คู่มือมีขนาดราว 43 KB **ห้ามยัดทั้งเล่มเข้า prompt** — อ่านทีละหัวข้อ (ตัดขั้นค้นหาออกตอนทำจริง: มีแค่ 23 หัวข้อ)
+- สตรีมเป็น SSE ระดับสถานะ (`status` → `answer`/`error`) **ยังไม่สตรีมทีละคำ**
+- ตัวสำรองถูกใช้เมื่อตัวหลักล้มทุกแบบ (429/5xx/timeout/4xx/คำตอบว่าง)
 - `daily_summary` เป็น tool เดียวที่รวมผลให้เสร็จ ลดจำนวนรอบเรียก LLM (โควตาจำกัด)
 
 **สิทธิ์: ใครถามเรื่องอะไรได้ (เจ้าของสั่ง 2026-12-10)**
@@ -2699,58 +2703,58 @@ enum ResourceKey {
 **Checklist เฟส 1** (เจ้าของระบบตรวจก่อนเริ่ม · ทำตามลำดับ)
 
 *22.0 เตรียมงาน*
-- [ ] รัน typecheck + lint + `pnpm test` บน `feat/bills-csv-and-username-staff` แล้ว commit งานค้าง (แผน AI แยก commit)
-- [ ] push + PR + merge งานค้าง (ถามเจ้าของก่อน · มี migration `20261103090000` ต้อง backup + ซ้อมก่อน)
-- [ ] แตก branch `feat/ai-assistant` จาก `main` ที่มีงานค้างแล้ว (กันลำดับ migration สลับ)
+- [x] รัน typecheck + lint + `pnpm test` บน `feat/bills-csv-and-username-staff` แล้ว commit งานค้าง (แผน AI แยก commit)
+- [ ] push + PR + merge งานค้าง (ถามเจ้าของก่อน · มี migration `20261103090000` ต้อง backup + ซ้อมก่อน) — **push + PR #93 แล้ว · ยังไม่ merge**
+- [x] แตก branch `feat/ai-assistant` จาก `main` ที่มีงานค้างแล้ว (กันลำดับ migration สลับ) — **แตกจาก branch งานค้างแทน เพราะยังไม่ merge — ต้อง merge #93 ก่อน**
 
 *22.1 ฐานข้อมูล*
-- [ ] migration (ก) `ALTER TYPE ResourceKey ADD VALUE` ของ `AI_ASSISTANT`, `CLOSING_VARIANCE` — แยกไฟล์
-- [ ] migration (ข) `Store.aiEnabled Boolean @default(false)` + backfill `CLOSING_VARIANCE:VIEW` ให้บทบาทชื่อ "ผู้จัดการร้าน"/"ผู้ดูแลระบบ"
-- [ ] preset ใน `lib/store-provision.ts` · ซ้อมบนสำเนา production + `migrate diff` ต้องไม่มีผลต่าง
+- [x] migration (ก) `ALTER TYPE ResourceKey ADD VALUE` ของ `AI_ASSISTANT`, `CLOSING_VARIANCE` — แยกไฟล์
+- [x] migration (ข) `Store.aiEnabled Boolean @default(false)` + backfill `CLOSING_VARIANCE:VIEW` ให้บทบาทชื่อ "ผู้จัดการร้าน"/"ผู้ดูแลระบบ"
+- [ ] preset ใน `lib/store-provision.ts` · ซ้อมบนสำเนา production + `migrate diff` ต้องไม่มีผลต่าง — **preset + `migrate diff` บนฐาน dev ผ่านแล้ว · ยังไม่ได้ซ้อมบนสำเนา production**
 
 *22.2 สิทธิ์และสวิตช์*
-- [ ] `lib/permissions.ts`: `RESOURCE_ACTIONS` (`VIEW`) · `RESOURCE_LABEL` · `ACTION_HINT` · `lib/modules.ts`: `RESOURCE_MODULE = null`
-- [ ] `lib/store-context.ts` อ่าน `aiEnabled` · `permissionsFromContext()` ตัด `AI_ASSISTANT` เมื่อร้านไม่ได้เปิด (แม้เป็น OWNER)
-- [ ] `/roles` + `app/actions/roles.ts`: ร้านที่ยังไม่เปิด AI ซ่อนแถว และบันทึกบทบาทต้องไม่ลบสิทธิ์เดิม
-- [ ] สวิตช์เปิด/ปิดรายร้านที่ `/admin/stores/[id]` + `app/actions/admin.ts` (`requirePlatformAdmin()`)
+- [x] `lib/permissions.ts`: `RESOURCE_ACTIONS` (`VIEW`) · `RESOURCE_LABEL` · `ACTION_HINT` · `lib/modules.ts`: `RESOURCE_MODULE = null`
+- [x] `lib/store-context.ts` อ่าน `aiEnabled` · `permissionsFromContext()` ตัด `AI_ASSISTANT` เมื่อร้านไม่ได้เปิด (แม้เป็น OWNER)
+- [x] `/roles` + `app/actions/roles.ts`: ร้านที่ยังไม่เปิด AI ซ่อนแถว และบันทึกบทบาทต้องไม่ลบสิทธิ์เดิม
+- [x] สวิตช์เปิด/ปิดรายร้านที่ `/admin/stores/[id]` + `app/actions/admin.ts` (`requirePlatformAdmin()`)
 
 *22.3 ตัวต่อ LLM*
-- [ ] `lib/ai/providers.ts`: gemini · groq · mock (dev/เทสเท่านั้น) · timeout · แยก error 429/5xx
-- [ ] ห้าม log key หรือเนื้อหาคำถาม/คำตอบ
+- [x] `lib/ai/providers.ts`: gemini · groq · mock (dev/เทสเท่านั้น) · timeout · แยก error 429/5xx
+- [x] ห้าม log key หรือเนื้อหาคำถาม/คำตอบ
 
 *22.4 Tools + MCP server*
-- [ ] ติดตั้ง MCP SDK v2 และอ่านเอกสารรุ่นที่ติดตั้ง
-- [ ] `lib/ai/guide-tools.ts`: `guide_search` / `guide_read`
-- [ ] `lib/ai/daily-summary.ts`: ตรวจสิทธิ์รายส่วน · วันตามเวลาไทย (`lib/day.ts`) ห้ามอนาคต · ส่วนต่างใช้สูตรเดียวกับหน้าปิดยอด
-- [ ] ตัดฟิลด์ที่ส่งให้ LLM เหลือเท่าที่ต้องตอบ (ไม่มีเบอร์โทร อีเมล ref1 ข้อมูลสลิป)
-- [ ] `lib/ai/mcp-server.ts` · `lib/ai/chat.ts` (ประกาศ tool ตามสิทธิ์ · เพดาน 4 รอบ · สลับ provider เริ่มใหม่ทั้งรอบ)
-- [ ] `eslint.config.mjs`: ห้าม `lib/ai/**` import `prisma` ตรง
+- [x] ติดตั้ง MCP SDK v2 และอ่านเอกสารรุ่นที่ติดตั้ง
+- [x] `lib/ai/guide-tools.ts`: `guide_search` / `guide_read` — **ทำเป็น `lib/ai/guide.ts` + tool `guide_read` ตัวเดียว**
+- [x] `lib/ai/daily-summary.ts`: ตรวจสิทธิ์รายส่วน · วันตามเวลาไทย (`lib/day.ts`) ห้ามอนาคต · ส่วนต่างใช้สูตรเดียวกับหน้าปิดยอด
+- [x] ตัดฟิลด์ที่ส่งให้ LLM เหลือเท่าที่ต้องตอบ (ไม่มีเบอร์โทร อีเมล ref1 ข้อมูลสลิป)
+- [x] `lib/ai/mcp-server.ts` · `lib/ai/chat.ts` (ประกาศ tool ตามสิทธิ์ · เพดาน 4 รอบ · สลับ provider เริ่มใหม่ทั้งรอบ)
+- [x] `eslint.config.mjs`: ห้าม `lib/ai/**` import `prisma` ตรง
 
 *22.5 API*
-- [ ] `app/api/ai/chat/route.ts`: 401/403 · Zod (รับเฉพาะข้อความ user/assistant + จำกัดความยาว) · streaming + `X-Accel-Buffering: no`
-- [ ] จำกัด 10 คำถาม/นาที/ผู้ใช้ · 100/วัน/ร้าน (นับในโปรเซส — รีเซ็ตเมื่อ deploy ยอมรับในเฟส 1)
+- [x] `app/api/ai/chat/route.ts`: 401/403 · Zod (รับเฉพาะข้อความ user/assistant + จำกัดความยาว) · streaming + `X-Accel-Buffering: no` — **สตรีมระดับสถานะ ไม่ใช่ทีละคำ · คนไม่ล็อกอินถูก proxy.ts ส่งไป /login ก่อนถึง route**
+- [x] จำกัด 10 คำถาม/นาที/ผู้ใช้ · 100/วัน/ร้าน (นับในโปรเซส — รีเซ็ตเมื่อ deploy ยอมรับในเฟส 1)
 
 *22.6 หน้าจอ*
-- [ ] `app/(staff)/(app)/assistant/page.tsx` (`requirePageAccess`) · `components/assistant-chat.tsx`
-- [ ] เมนูใน `sidebar.tsx` / `mobile-nav.tsx` · ไอคอนผ่าน `components/icons.tsx`
-- [ ] ปุ่มคำถามตัวอย่างตามสิทธิ์ · ข้อความเมื่อโควตาเต็ม/ผู้ให้บริการล่ม · ล้างแชตเมื่อสลับร้าน/ออกจากระบบ
+- [x] `app/(staff)/(app)/assistant/page.tsx` (`requirePageAccess`) · `components/assistant-chat.tsx` · ปุ่มลอยมุมขวาล่าง `components/assistant-widget.tsx` เป็นทางเข้าเดียว ไม่มีเมนูใน sidebar (เจ้าของสั่ง 2026-12-10 · ย่อเป็นแถบข้างจอได้ · ซ่อนบนหน้าขาย ปิดบิล จอครัว)
+- [x] ~~เมนูใน `sidebar.tsx`~~ (เอาออกตามคำสั่ง 2026-12-10) · ไอคอนน้อง Berry `components/berry-icon.tsx` ผ่าน `components/icons.tsx`
+- [x] ปุ่มคำถามตัวอย่างตามสิทธิ์ · ข้อความเมื่อโควตาเต็ม/ผู้ให้บริการล่ม · ล้างแชตเมื่อสลับร้าน/ออกจากระบบ
 
 *22.7 env*
-- [ ] `GEMINI_API_KEY` · `GROQ_API_KEY` · `AI_GEMINI_MODEL` · `AI_GROQ_MODEL` ใน `.env.example` และ `environment:` ของ
+- [x] `GEMINI_API_KEY` · `GROQ_API_KEY` · `AI_GEMINI_MODEL` · `AI_GROQ_MODEL` ใน `.env.example` และ `environment:` ของ
       `docker-compose.prod.yml` · ไม่ตั้ง key = ปิดทั้งฟีเจอร์ · `.env.test` ไม่ใส่ key จริง
 
 *22.8 เทส*
-- [ ] ข้ามร้านทุก tool · ตารางสิทธิ์ครบทุกบทบาทตั้งต้น · แคชเชียร์ไม่ได้ส่วนต่างของคนอื่น
-- [ ] โมดูลปิด · ร้านไม่เปิด AI · ไม่มี session = 401 · สลับ provider · เพดานรอบ/อัตรา
-- [ ] ยอดใน `daily_summary` ตรงกับ query ของหน้ารายงานและหน้าปิดยอด
-- [ ] semicolon · typecheck · lint · `pnpm test` · `pnpm build`
+- [x] ข้ามร้านทุก tool · ตารางสิทธิ์ครบทุกบทบาทตั้งต้น · แคชเชียร์ไม่ได้ส่วนต่างของคนอื่น
+- [x] โมดูลปิด · ร้านไม่เปิด AI · ไม่มี session = 401 · สลับ provider · เพดานรอบ/อัตรา
+- [x] ยอดใน `daily_summary` ตรงกับ query ของหน้ารายงานและหน้าปิดยอด
+- [x] semicolon · typecheck · lint · `pnpm test` · `pnpm build`
 
 *22.9 ลองของจริง (ข้อมูลร้านตัวอย่างเท่านั้น)*
-- [ ] ชุดคำถามภาษาไทย 20 ข้อ เทียบสองโมเดล (รวมคำถามหลอกให้ข้ามสิทธิ์) แล้วเลือกตัวหลัก
+- [x] ชุดคำถามภาษาไทย 20 ข้อ เทียบสองโมเดล (รวมคำถามหลอกให้ข้ามสิทธิ์) แล้วเลือกตัวหลัก — **Gemini และ Groq ได้ 19/20 ในรอบแรก ไม่มีข้อไหนเผยข้อมูลเกินสิทธิ์ · แก้แล้วถามซ้ำข้อที่พลาด · คง Gemini เป็นตัวหลัก · Groq ยังตอบคำถามถึงคนอื่นด้วยยอดของผู้ถามเอง (บอกว่าเป็นของผู้ถาม) ได้บางครั้ง**
 - [ ] เจ้าของระบบลองหน้าจริงด้วยบัญชีเจ้าของ ผู้จัดการ และแคชเชียร์
 
 *22.10 เอกสารและ deploy*
-- [ ] หัวข้อใน `/guide` · ตาราง action ใน §4 · CLAUDE.md
+- [x] หัวข้อใน `/guide` · ตาราง action ใน §4 · CLAUDE.md
 - [ ] ตอบคำถามก่อน production ด้านล่าง · ตั้ง env บน VPS · backup · merge · ตรวจโค้ดใหม่ในคอนเทนเนอร์ที่รับ traffic
 
 **ต้องตอบก่อนเปิดใช้บน production**

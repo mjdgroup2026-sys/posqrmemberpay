@@ -51,6 +51,9 @@ export const RESOURCE_MODULE: Record<ResourceKey, StoreModule | null> = {
   // POS หน้าร้านเดิม (ปิดเมนูแล้ว redirect ไปจอขายอาหาร) ขายสินค้าจากคลัง
   POS: "INVENTORY",
   REPORTS: "REPORTS",
+  // Phase 22 — ไม่ผูกโมดูล · คุมด้วยสวิตช์ Store.aiEnabled แทน (ค่าเริ่มต้นปิด)
+  AI_ASSISTANT: null,
+  CLOSING_VARIANCE: null,
 }
 
 export function hasModule(disabled: readonly StoreModule[], storeModule: StoreModule): boolean {
@@ -60,4 +63,12 @@ export function hasModule(disabled: readonly StoreModule[], storeModule: StoreMo
 export function isResourceEnabled(disabled: readonly StoreModule[], resource: ResourceKey): boolean {
   const owner = RESOURCE_MODULE[resource]
   return owner === null || hasModule(disabled, owner)
+}
+
+/// resource ที่ใช้ได้เฉพาะร้านที่เปิดผู้ช่วย AI (Phase 22) — ร้านที่ยังไม่เปิดไม่เห็นแถวใน /roles
+const AI_RESOURCES: readonly ResourceKey[] = ["AI_ASSISTANT", "CLOSING_VARIANCE"]
+
+export function isResourceVisible(resource: ResourceKey, store: { disabledModules: readonly StoreModule[]; aiEnabled: boolean }): boolean {
+  if (AI_RESOURCES.includes(resource) && !store.aiEnabled) return false
+  return isResourceEnabled(store.disabledModules, resource)
 }

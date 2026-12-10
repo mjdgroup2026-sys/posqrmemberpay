@@ -7,7 +7,8 @@ import { isPlanActive } from "@/lib/subscription"
 import { PermissionDenied, storeErrorMessage } from "@/lib/store-errors"
 import type { StoreRole } from "@/generated/prisma/client"
 import type { PermissionAction, ResourceKey, StoreModule } from "@/generated/prisma/client"
-import { isResourceEnabled } from "@/lib/modules"
+import { isResourceVisible } from "@/lib/modules"
+import { isAiConfigured } from "@/lib/ai/config"
 
 export type { PermissionAction, ResourceKey }
 export { PermissionDenied }
@@ -57,6 +58,9 @@ export const RESOURCE_ACTIONS: Record<ResourceKey, PermissionAction[]> = {
   SPA_BOOKINGS: ["VIEW", "ADD", "EDIT", "DELETE"],
   // Phase 21 — ปรับยอดสต็อก: ADD = บันทึกใบปรับ · DELETE = ยกเลิกใบปรับ (สร้างรายการชดเชย)
   STOCK_ADJUST: ["VIEW", "ADD", "DELETE"],
+  // Phase 22 — ผู้ช่วย AI: VIEW = เปิดแชตได้ · เรื่องที่ถามได้ตามสิทธิ์หน้าเดิม (lib/ai/daily-summary.ts)
+  AI_ASSISTANT: ["VIEW"],
+  CLOSING_VARIANCE: ["VIEW"],
 }
 
 export const RESOURCE_LABEL: Record<ResourceKey, string> = {
@@ -79,6 +83,8 @@ export const RESOURCE_LABEL: Record<ResourceKey, string> = {
   SPA_THERAPISTS: "พนักงานนวด (ร้านนวด)",
   SPA_BOOKINGS: "คิวนวด — จองคิวและสถานะห้อง (ร้านนวด)",
   STOCK_ADJUST: "ปรับยอดสต็อก",
+  AI_ASSISTANT: "ผู้ช่วย AI",
+  CLOSING_VARIANCE: "ส่วนต่างปิดยอดของทุกคน",
 }
 
 export const ACTION_LABEL: Record<PermissionAction, string> = {
@@ -111,6 +117,8 @@ export const ACTION_HINT: Partial<Record<`${ResourceKey}:${PermissionAction}`, s
   "SPA_BOOKINGS:ADD": "จองล่วงหน้า/เช็กอิน",
   "SPA_BOOKINGS:EDIT": "แก้เวลา/มอบหมายพนักงานนวด",
   "SPA_BOOKINGS:DELETE": "ยกเลิกการจอง/บันทึกไม่มา",
+  "AI_ASSISTANT:VIEW": "ถามผู้ช่วย AI ได้ (ตอบเฉพาะเรื่องที่บทบาทมีสิทธิ์ดู)",
+  "CLOSING_VARIANCE:VIEW": "ถามผู้ช่วย AI เรื่องยอดขาด/เกินของพนักงานคนอื่นได้",
 }
 
 export type CurrentUserPermissions = {
@@ -126,6 +134,8 @@ export type CurrentUserPermissions = {
   plan: StorePlan
   /// โมดูลที่ผู้ดูแลแพลตฟอร์มปิดไว้ (2026-09-30) — resource ของโมดูลเหล่านี้ถูกตัดออกจาก granted แล้ว
   disabledModules: StoreModule[]
+  /// ผู้ดูแลแพลตฟอร์มเปิดผู้ช่วย AI ให้ร้านนี้หรือยัง (Phase 22)
+  aiEnabled: boolean
   roleId: string | null
   roleName: string | null
   /// resource → action ที่ทำได้ · ไม่มีคีย์ = ไม่มีสิทธิ์เลยกับ resource นั้น
@@ -150,22 +160,24 @@ export const getCurrentPermissions = cache(async (): Promise<CurrentUserPermissi
   return permissionsFromContext(result.context)
 })
 
-/// ตัด resource ของโมดูลที่ร้านถูกปิดออก (2026-09-30) — ทำที่นี่ที่เดียว ทุกด่าน (หน้า/action/เมนู/ปุ่ม) จึงเห็นตรงกัน
-function withoutDisabledModules(
+/// ตัด resource ที่ร้านใช้ไม่ได้ออก — โมดูลที่ถูกปิด (2026-09-30) และผู้ช่วย AI ที่ยังไม่เปิด (Phase 22)
+/// ทำที่นี่ที่เดียว ทุกด่าน (หน้า/action/เมนู/ปุ่ม) จึงเห็นตรงกัน
+function withoutUnavailable(
   granted: Partial<Record<ResourceKey, PermissionAction[]>>,
-  disabled: readonly StoreModule[],
+  store: { disabledModules: readonly StoreModule[]; aiEnabled: boolean },
 ): Partial<Record<ResourceKey, PermissionAction[]>> {
-  if (disabled.length === 0) return granted
   const kept: Partial<Record<ResourceKey, PermissionAction[]>> = {}
   for (const [resource, actions] of Object.entries(granted) as [ResourceKey, PermissionAction[]][]) {
-    if (isResourceEnabled(disabled, resource)) kept[resource] = actions
+    if (isResourceVisible(resource, store)) kept[resource] = actions
   }
+  // ไม่มี API key = ปิดทั้งฟีเจอร์ (fail closed)
+  if (!isAiConfigured()) delete kept.AI_ASSISTANT
   return kept
 }
 
 async function permissionsFromContext(context: StoreContext): Promise<CurrentUserPermissions> {
   const permissions = await grantsFromRole(context)
-  return { ...permissions, granted: withoutDisabledModules(permissions.granted, context.disabledModules) }
+  return { ...permissions, granted: withoutUnavailable(permissions.granted, context) }
 }
 
 async function grantsFromRole(context: StoreContext): Promise<CurrentUserPermissions> {
@@ -177,6 +189,7 @@ async function grantsFromRole(context: StoreContext): Promise<CurrentUserPermiss
     storeRole: context.role,
     plan: context.plan,
     disabledModules: context.disabledModules,
+    aiEnabled: context.aiEnabled,
   }
 
   if (context.role === "OWNER") {

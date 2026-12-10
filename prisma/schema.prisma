@@ -261,6 +261,10 @@ enum ResourceKey {
   SPA_BOOKINGS
   /// Phase 21 — ปรับยอดสต็อก (เอกสาร Adjust) · VIEW ดู · ADD บันทึก · DELETE ยกเลิกเอกสาร
   STOCK_ADJUST
+  /// Phase 22 — เปิดแชตผู้ช่วย AI หลังบ้าน (เรื่องที่ถามได้ตามสิทธิ์ของแต่ละหน้า)
+  AI_ASSISTANT
+  /// Phase 22 — ดูส่วนต่างปิดยอดของพนักงานทุกคน (แคชเชียร์ปกติเห็นเฉพาะของตัวเอง)
+  CLOSING_VARIANCE
 }
 
 /// บทบาทเป็นของร้าน (Phase 13) — แต่ละร้านมีชุดของตัวเอง ร้านใหม่ได้ 3 บทบาทระบบตอนสร้าง
@@ -1204,6 +1208,8 @@ model Store {
   /// โมดูลที่ผู้ดูแลแพลตฟอร์มปิดไว้ (2026-09-30) — ว่าง = ได้ครบทุกโมดูล (ค่าเริ่มต้นของทุกร้าน) · ปิดแล้วข้อมูลไม่ถูกแตะ
   /// ด่านอยู่ที่ permissionsFromContext() (ตัด resource ของโมดูลที่ปิด แม้เป็น OWNER) + getStoreSettings() (สวิตช์สปา/สมาชิก)
   disabledModules   StoreModule[] @default([])
+  /// ผู้ช่วย AI หลังบ้าน (Phase 22) — ผู้ดูแลแพลตฟอร์มเปิดรายร้าน ค่าเริ่มต้นปิด
+  aiEnabled         Boolean       @default(false)
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 

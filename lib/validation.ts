@@ -1123,3 +1123,18 @@ export type StockReceiptEditInput = z.infer<typeof stockReceiptEditSchema>
 export type ReceiveRoundInput = z.infer<typeof receiveRoundSchema>
 export type StockIssueInput = z.infer<typeof stockIssueSchema>
 export type StockAdjustInput = z.infer<typeof stockAdjustSchema>
+
+/// คำถามถึงผู้ช่วย AI (Phase 22) — รับเฉพาะข้อความ user/assistant ไม่รับ system หรือผลของ tool จากเบราว์เซอร์
+export const assistantRequestSchema = z.object({
+  storeId: z.string().min(1, "ไม่พบร้าน"),
+  messages: z
+    .array(
+      z.discriminatedUnion("role", [
+        z.object({ role: z.literal("user"), content: z.string().trim().min(1, "กรุณาพิมพ์คำถาม").max(1000, "คำถามยาวเกินไป") }),
+        z.object({ role: z.literal("assistant"), content: z.string().max(8000, "ประวัติแชตยาวเกินไป") }),
+      ]),
+    )
+    .min(1, "กรุณาพิมพ์คำถาม")
+    .max(12, "ประวัติแชตยาวเกินไป")
+    .refine((list) => list[list.length - 1]?.role === "user", "ข้อความสุดท้ายต้องเป็นคำถาม"),
+})

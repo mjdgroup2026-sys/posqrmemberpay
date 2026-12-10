@@ -171,6 +171,8 @@ const FULL_PERMISSIONS = [
   { resource: "POS_CLOSING", actions: ["VIEW", "ADD", "EDIT"] },
   { resource: "REPORTS", actions: ["VIEW"] },
   { resource: "USERS", actions: ["VIEW", "ADD", "EDIT", "DELETE"] },
+  { resource: "AI_ASSISTANT", actions: ["VIEW"] },
+  { resource: "CLOSING_VARIANCE", actions: ["VIEW"] },
 ] as const
 
 /// บทบาท (matrix สิทธิ์ §4) เต็มสิทธิ์ของร้าน — ผูกให้สมาชิก STAFF ที่ต้องทำได้ทุกอย่างในเทส

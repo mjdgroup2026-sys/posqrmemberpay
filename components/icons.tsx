@@ -81,4 +81,7 @@ export {
   // หน้าติดต่อทีมงาน (2026-10-05)
   PhoneCall as IconPhoneCall,
   Headset as IconSupport,
+  // Phase 22 — ผู้ช่วย AI
 } from "lucide-react"
+
+export { BerryIcon as IconAssistant } from "@/components/berry-icon"
