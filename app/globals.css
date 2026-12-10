@@ -1779,6 +1779,61 @@
   max-height: 55vh;
   overflow-y: auto;
 }
+.assistant-question,
+.assistant-reply {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.assistant-question {
+  align-self: flex-end;
+  max-width: 88%;
+  white-space: pre-wrap;
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.assistant-reply {
+  align-self: stretch;
+  background: var(--surface);
+  color: var(--ink);
+}
+/* คำตอบของผู้ช่วย (components/assistant-answer.tsx) */
+.answer {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.answer-head {
+  margin-top: 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+  color: var(--brand);
+  font-weight: 600;
+}
+.answer ul,
+.answer ol {
+  display: grid;
+  gap: 3px;
+  padding-left: 20px;
+}
+.answer ul {
+  list-style: disc;
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer li.answer-stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  margin-left: -20px;
+}
+.answer-stat strong {
+  white-space: nowrap;
+}
 .assistant-widget[hidden],
 .assistant-panel[hidden] {
   display: none;

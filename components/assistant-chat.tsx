@@ -1,6 +1,7 @@
 "use client"
 
-import { Fragment, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { AssistantAnswer } from "@/components/assistant-answer"
 import { IconSend, IconSpinner } from "@/components/icons"
 import { ASSISTANT_NAME } from "@/lib/ai/suggestions"
 
@@ -12,27 +13,6 @@ type Message = { role: "user" | "assistant"; content: string; failed?: boolean }
 /// เพดานเดียวกับ assistantRequestSchema
 const MAX_HISTORY = 12
 const MAX_QUESTION = 1000
-
-const GUIDE_LINK = /(\/guide(?:#[a-z0-9-]+)?)/g
-const MARKDOWN_LINK = /\[([^\]]*)\]\((\/guide(?:#[a-z0-9-]+)?)\)/g
-
-function AnswerText({ text }: { text: string }) {
-  // โมเดลบางตัวยังใส่ลิงก์แบบ markdown มา — เหลือแค่ "ชื่อ ปลายทาง"
-  const parts = text.replaceAll("**", "").replace(MARKDOWN_LINK, "$1 $2").split(GUIDE_LINK)
-  return (
-    <>
-      {parts.map((part, index) =>
-        index % 2 === 1 ? (
-          <a key={index} href={part} target="_blank" rel="noopener" style={{ color: "var(--brand)", textDecoration: "underline" }}>
-            คู่มือ
-          </a>
-        ) : (
-          <Fragment key={index}>{part}</Fragment>
-        ),
-      )}
-    </>
-  )
-}
 
 /// อ่าน SSE จนจบแล้วคืนคำตอบ — โยน Error พร้อมข้อความภาษาไทยเมื่อไม่สำเร็จ
 async function readAnswer(response: Response): Promise<string> {
@@ -55,10 +35,15 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [pending, setPending] = useState(false)
-  const bottom = useRef<HTMLDivElement>(null)
+  const log = useRef<HTMLDivElement>(null)
+  // คำถามตัวอย่างกินที่ — ซ่อนเมื่อได้คำตอบแรกแล้ว (ถามไม่สำเร็จยังกดซ้ำได้)
+  const answered = messages.some((m) => m.role === "assistant" && !m.failed)
 
+  // เลื่อนให้คำถามล่าสุดอยู่บนสุด คำตอบยาวจะได้เริ่มอ่านจากต้น · เลื่อนเฉพาะในกล่อง ไม่เลื่อนทั้งหน้า
   useEffect(() => {
-    bottom.current?.scrollIntoView?.({ block: "end" })
+    const box = log.current
+    const question = box?.querySelector<HTMLElement>("[data-question]:last-of-type")
+    if (box && question) box.scrollTop = question.offsetTop - box.offsetTop
   }, [messages, pending])
 
   async function ask(question: string) {
@@ -90,30 +75,23 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
 
   return (
     <div className="card-ui card-pad assistant-chat">
-      <div aria-live="polite" className="assistant-log">
+      <div ref={log} aria-live="polite" className="assistant-log">
         {messages.length === 0 ? <p className="t-small">สวัสดีค่ะ {ASSISTANT_NAME} เองค่ะ เริ่มจากคำถามตัวอย่างด้านล่าง หรือพิมพ์คำถามของคุณได้เลยค่ะ</p> : null}
         {messages.map((message, index) =>
           message.failed ? (
             <p key={index} className="alert-banner warning">
               {message.content}
             </p>
+          ) : message.role === "user" ? (
+            <article key={index} data-question className="t-body assistant-question">
+              {message.content}
+            </article>
           ) : (
             <div
               key={index}
-              className="t-body"
-              style={{
-                alignSelf: message.role === "user" ? "flex-end" : "flex-start",
-                maxWidth: "88%",
-                whiteSpace: "pre-wrap",
-                overflowWrap: "anywhere",
-                padding: "8px 12px",
-                borderRadius: 12,
-                border: "1px solid var(--line)",
-                background: message.role === "user" ? "var(--brand)" : "var(--surface)",
-                color: message.role === "user" ? "var(--brand-ink)" : "var(--ink)",
-              }}
+              className="t-body assistant-reply"
             >
-              {message.role === "assistant" ? <AnswerText text={message.content} /> : message.content}
+              <AssistantAnswer text={message.content} />
             </div>
           ),
         )}
@@ -122,10 +100,9 @@ export function AssistantChat({ storeId, suggestions }: { storeId: string; sugge
             <IconSpinner size={16} className="animate-spin" aria-hidden /> กำลังดูข้อมูล…
           </p>
         ) : null}
-        <div ref={bottom} />
       </div>
 
-      {suggestions.length > 0 ? (
+      {suggestions.length > 0 && !answered ? (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {suggestions.map((suggestion) => (
             <button key={suggestion} type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => ask(suggestion)}>
