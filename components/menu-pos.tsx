@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { buildStorePromptPayQr, createStaffTableOrder, createTakeawaySale, type StorePromptPayQr } from "@/app/actions/staff-order"
 import { formatBaht, formatNumber } from "@/lib/format"
+import { PosCartBar } from "@/components/pos-cart-bar"
 import { resolveDiscount, type DiscountMode } from "@/lib/discount"
 import type { MenuItemCard, PosProductCard, PosTableOption, TherapistOption } from "@/lib/queries"
 import {
@@ -544,7 +545,9 @@ export function MenuPos({
         ) : null}
       </section>
 
-      <section className="card-ui card-pad">
+      <PosCartBar targetId="pos-cart" count={cart.reduce((sum, line) => sum + line.quantity, 0)} total={total} />
+
+      <section className="card-ui card-pad" id="pos-cart" style={{ scrollMarginTop: 12 }}>
         <div className="panel-head">
           <h2 className="t-h3">ตะกร้า</h2>
           <span className="t-caption num">{cart.length} รายการ</span>

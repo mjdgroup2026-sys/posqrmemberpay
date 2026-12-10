@@ -1146,6 +1146,36 @@
   gap: 16px;
   align-items: start;
 }
+/* แถบตะกร้าติดขอบล่างของจอขายอาหาร — เฉพาะจอเล็กที่ตะกร้าตกไปอยู่ใต้เมนู (components/pos-cart-bar.tsx) */
+.pos-cart-bar {
+  display: none;
+}
+@media (max-width: 900px) {
+  .pos-cart-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--brand);
+    color: var(--brand-ink);
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+    cursor: pointer;
+  }
+  .content:has(.pos-cart-bar) {
+    padding-bottom: 88px;
+  }
+}
+
 /* จอเล็ก (แท็บเล็ตแนวตั้ง/มือถือ) — ตะกร้าลงมาอยู่ใต้เมนูแทนที่จะบีบจนอ่านไม่ออก */
 @media (max-width: 900px) {
   .pos-layout,
