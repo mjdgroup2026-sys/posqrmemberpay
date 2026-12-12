@@ -34,7 +34,7 @@ export function AdminStoreAi({ storeId, enabled, configured }: { storeId: string
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <p className="t-small">
-        สถานะ: {enabled ? "เปิดใช้" : "ปิดอยู่"} · คำถามและข้อมูลสรุปของร้านจะถูกส่งให้ผู้ให้บริการ AI (Gemini / Groq)
+        สถานะ: {enabled ? "เปิดใช้" : "ปิดอยู่"} · คำถามและข้อมูลสรุปของร้านจะถูกส่งให้ผู้ให้บริการ AI (Gemini / Groq / Cloudflare)
         และโควตาใช้ร่วมกันทุกร้าน
       </p>
       {configured ? null : <p className="alert-banner warning">ยังไม่ได้ตั้ง API key บนเซิร์ฟเวอร์ — เปิดแล้วร้านจะยังไม่เห็นเมนู</p>}

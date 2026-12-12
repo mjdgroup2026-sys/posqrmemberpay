@@ -1,7 +1,7 @@
 import "server-only"
-import { DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, isMockAi } from "@/lib/ai/config"
+import { DEFAULT_CLOUDFLARE_MODEL, DEFAULT_GEMINI_MODEL, DEFAULT_GROQ_MODEL, isCloudflareConfigured, isMockAi } from "@/lib/ai/config"
 
-/// ตัวต่อ LLM (Phase 22) — Gemini และ Groq มี endpoint แบบ OpenAI-compatible ทั้งคู่ จึงใช้ตัวเดียว
+/// ตัวต่อ LLM (Phase 22) — Gemini, Groq และ Cloudflare Workers AI มี endpoint แบบ OpenAI-compatible ทั้งคู่ จึงใช้ตัวเดียว
 /// fetch ตรง ไม่เพิ่ม SDK ของผู้ให้บริการ (แนวเดียวกับ lib/mail.ts)
 /// **ห้าม log key หรือเนื้อหาคำถาม/คำตอบ**
 
@@ -82,7 +82,7 @@ export const mockProvider: LlmProvider = {
   },
 }
 
-/// เรียงตามลำดับที่จะลอง: Gemini ก่อน Groq เป็นสำรอง
+/// เรียงตามลำดับที่จะลอง: Gemini ก่อน แล้ว Groq, Cloudflare เป็นสำรอง
 export function getProviders(): LlmProvider[] {
   if (isMockAi()) return [mockProvider]
   const providers: LlmProvider[] = []
@@ -103,6 +103,16 @@ export function getProviders(): LlmProvider[] {
         "https://api.groq.com/openai/v1/chat/completions",
         process.env.GROQ_API_KEY,
         process.env.AI_GROQ_MODEL || DEFAULT_GROQ_MODEL,
+      ),
+    )
+  }
+  if (isCloudflareConfigured()) {
+    providers.push(
+      openAiCompatible(
+        "cloudflare",
+        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID as string)}/ai/v1/chat/completions`,
+        process.env.CLOUDFLARE_API_KEY as string,
+        process.env.AI_CLOUDFLARE_MODEL || DEFAULT_CLOUDFLARE_MODEL,
       ),
     )
   }
