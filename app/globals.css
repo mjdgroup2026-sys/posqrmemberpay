@@ -1846,8 +1846,7 @@
   bottom: 20px;
   z-index: 25;
 }
-.assistant-fab svg,
-.assistant-fab img {
+.assistant-fab svg {
   width: 34px;
   height: 34px;
 }
@@ -2001,8 +2000,7 @@
     width: 44px;
     height: 44px;
   }
-  .assistant-fab svg,
-  .assistant-fab img {
+  .assistant-fab svg {
     width: 30px;
     height: 30px;
   }
